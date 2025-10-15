@@ -1,0 +1,93 @@
+"use client"
+
+import { useState, useTransition } from 'react'
+import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
+import { githubLoginAction, googleLoginAction } from '@/lib/auth-actions'
+import { toast } from 'sonner'
+import { Github, Loader2 } from 'lucide-react'
+import { FcGoogle } from 'react-icons/fc'
+
+interface SocialLoginProps {
+  mode?: 'login' | 'register'
+}
+
+export function SocialLogin({ mode = 'login' }: SocialLoginProps) {
+  const [loadingProvider, setLoadingProvider] = useState<string | null>(null)
+  const [isPending, startTransition] = useTransition()
+
+  const handleGithubLogin = () => {
+    if (isPending) return
+    setLoadingProvider('github')
+    startTransition(async () => {
+      try {
+        await githubLoginAction()
+      } catch (error) {
+        toast.error('Failed to authenticate with GitHub')
+        setLoadingProvider(null)
+      }
+    })
+  }
+
+  const handleGoogleLogin = () => {
+    if (isPending) return
+    setLoadingProvider('google')
+    startTransition(async () => {
+      try {
+        await googleLoginAction()
+      } catch (error) {
+        toast.error('Failed to authenticate with Google')
+        setLoadingProvider(null)
+      }
+    })
+  }
+
+  const actionText = mode === 'login' ? 'Sign in' : 'Sign up'
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={handleGithubLogin}
+          disabled={isPending}
+        >
+          {loadingProvider === 'github' ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Github className="mr-2 h-4 w-4" />
+          )}
+          {actionText} with GitHub
+        </Button>
+        
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={handleGoogleLogin}
+          disabled={isPending}
+        >
+          {loadingProvider === 'google' ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <FcGoogle className="mr-2 h-4 w-4" />
+          )}
+          {actionText} with Google
+        </Button>
+      </div>
+      
+      <div className="relative">
+        <div className="absolute inset-0 flex items-center">
+          <Separator className="w-full" />
+        </div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-background px-2 text-muted-foreground">
+            Or continue with email
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}
