@@ -35,10 +35,10 @@ export function UserMenu() {
     return (
       <div className="flex items-center space-x-2">
         <Button variant="ghost" size="sm" asChild>
-          <Link href={ROUTES.AUTH}>Sign In</Link>
+          <Link href={ROUTES.AUTH.LOGIN}>Sign In</Link>
         </Button>
         <Button size="sm" asChild>
-          <Link href={ROUTES.AUTH}>Get Started</Link>
+          <Link href={ROUTES.AUTH.REGISTER}>Get Started</Link>
         </Button>
       </div>
     )

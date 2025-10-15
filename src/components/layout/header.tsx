@@ -126,7 +126,7 @@ export function Header() {
             {/* Mobile CTA */}
             <div className="pt-4 border-t border-border/50">
               <Button className="w-full btn-glow" asChild>
-                <Link href={ROUTES.AUTH}>
+                <Link href={ROUTES.AUTH.LOGIN}>
                   <Sparkles className="mr-2 h-4 w-4" />
                   Get Started Free
                 </Link>

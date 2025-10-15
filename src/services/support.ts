@@ -87,7 +87,7 @@ export class SupportService {
       )
       
       return {
-        tickets: result.documents as SupportTicket[],
+        tickets: result.documents as any[] as SupportTicket[],
         total: result.total,
       }
     } catch (error) {

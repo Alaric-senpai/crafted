@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { ROUTES } from '@/constants'
 import { SessionCookies } from '@/lib/cookies'
 import { EmailService } from '@/lib/email'
+import { ActionMode } from '@/components/forms/social-login'
 
 // Validation schemas
 const loginSchema = z.object({
@@ -33,8 +34,8 @@ export type AuthResult = {
 }
 
 // Get the current origin for OAuth redirects
-function getOrigin() {
-  const headersList = headers()
+async function getOrigin() {
+  const headersList = await headers()
   const host = headersList.get('host')
   const protocol = headersList.get('x-forwarded-proto') || 'http'
   return `${protocol}://${host}`
@@ -185,12 +186,12 @@ export async function logoutAction(): Promise<AuthResult> {
 }
 
 // GitHub OAuth login
-export async function githubLoginAction(): Promise<void> {
+export async function githubLoginAction(mode:ActionMode = 'login'): Promise<void> {
+  const origin = await getOrigin()
+  const successUrl = `${origin}/auth/oauth-callback`
+  const failureUrl = `${origin}/auth/${mode == 'login' ? 'sign-in' : 'register'}?error=oauth_failed`
+
   try {
-    const origin = getOrigin()
-    const successUrl = `${origin}/auth/oauth-callback`
-    const failureUrl = `${origin}/auth?error=oauth_failed`
-    
     // Create OAuth2 session
     const redirectUrl = account.createOAuth2Session(
       OAuthProvider.Github,
@@ -198,31 +199,38 @@ export async function githubLoginAction(): Promise<void> {
       failureUrl
     )
 
-    redirect(redirectUrl.toString())
+    if (redirectUrl) {
+      redirect(redirectUrl.toString())
+    }
+
   } catch (error: any) {
-    console.error('GitHub OAuth error:', error)
-    redirect(`/auth?error=oauth_failed`)
+    console.error('Google OAuth error:', error)
+    redirect(failureUrl)
   }
 }
 
 // Google OAuth login
-export async function googleLoginAction(): Promise<void> {
-  try {
-    const origin = getOrigin()
+export async function googleLoginAction(mode:ActionMode = 'login'): Promise<void> {
+    const origin = await getOrigin()
     const successUrl = `${origin}/auth/oauth-callback`
-    const failureUrl = `${origin}/auth?error=oauth_failed`
+    const failureUrl = `${origin}/auth/${mode == 'login' ? 'sign-in': 'register'}?error=oauth_failed`
     
+  try {
     // Create OAuth2 session
-    const redirectUrl = account.createOAuth2Session(
-      OAuthProvider.Google,
-      successUrl,
-      failureUrl
-    )
+    const redirectUrl = account.createOAuth2Session({
+      provider:OAuthProvider.Google,
+      success:successUrl,
+      failure:failureUrl
 
-    redirect(redirectUrl.toString())
+    }
+    )
+    if(redirectUrl){
+      redirect(redirectUrl.toString())
+    }
+
   } catch (error: any) {
     console.error('Google OAuth error:', error)
-    redirect(`/auth?error=oauth_failed`)
+    redirect(failureUrl)
   }
 }
 

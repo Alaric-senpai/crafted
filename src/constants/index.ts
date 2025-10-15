@@ -118,7 +118,10 @@ export const ROUTES = {
   HOME: '/',
   DISCOVER: '/discover',
   MARKETPLACE: '/marketplace',
-  AUTH: '/auth',
+  AUTH: {
+    LOGIN: '/auth/sign-in',
+    REGISTER: '/auth/register'
+  },
   DASHBOARD: '/dashboard',
   PROFILE: (handle: string) => `/@${handle}`,
   PROJECT: (handle: string, projectId: string) => `/@${handle}/${projectId}`,

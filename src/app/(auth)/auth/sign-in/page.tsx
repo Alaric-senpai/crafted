@@ -69,56 +69,30 @@ export default function AuthPage() {
             </div>
             <div className="space-y-2">
               <CardTitle className="text-2xl font-bold">
-                {activeTab === 'login' ? 'Welcome back' : 'Create your account'}
+                Welcome back
               </CardTitle>
               <CardDescription className="text-base">
-                {activeTab === 'login'
-                  ? 'Sign in to your Crafted account'
-                  : 'Start building your developer portfolio'}
+                  Sign in to your Crafted account
               </CardDescription>
             </div>
           </CardHeader>
           
           <CardContent className="space-y-6">
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="login">Sign In</TabsTrigger>
-                <TabsTrigger value="register">Sign Up</TabsTrigger>
-              </TabsList>
-              
-              <TabsContent value="login" className="space-y-6 mt-6">
                 <SocialLogin mode="login" />
                 <LoginForm />
-              </TabsContent>
-              
-              <TabsContent value="register" className="space-y-6 mt-6">
-                <SocialLogin mode="register" />
-                <RegisterForm />
-              </TabsContent>
-            </Tabs>
+
             
             <div className="text-center text-sm text-muted-foreground">
-              {activeTab === 'login' ? (
                 <span>
                   Don't have an account?{' '}
                   <button
-                    onClick={() => setActiveTab('register')}
+                    onClick={() => router.push('auth/register')}
                     className="font-medium text-primary hover:underline"
                   >
                     Sign up
                   </button>
                 </span>
-              ) : (
-                <span>
-                  Already have an account?{' '}
-                  <button
-                    onClick={() => setActiveTab('login')}
-                    className="font-medium text-primary hover:underline"
-                  >
-                    Sign in
-                  </button>
-                </span>
-              )}
+
             </div>
           </CardContent>
         </Card>

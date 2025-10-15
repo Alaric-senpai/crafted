@@ -5,11 +5,14 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { githubLoginAction, googleLoginAction } from '@/lib/auth-actions'
 import { toast } from 'sonner'
-import { Github, Loader2 } from 'lucide-react'
-import { FcGoogle } from 'react-icons/fc'
+import { Loader2 } from 'lucide-react'
+import { FcGoogle,  } from 'react-icons/fc'
+import {FaGithub} from 'react-icons/fa'
+
+export type ActionMode = 'login' | 'register'
 
 interface SocialLoginProps {
-  mode?: 'login' | 'register'
+  mode?: ActionMode
 }
 
 export function SocialLogin({ mode = 'login' }: SocialLoginProps) {
@@ -21,7 +24,7 @@ export function SocialLogin({ mode = 'login' }: SocialLoginProps) {
     setLoadingProvider('github')
     startTransition(async () => {
       try {
-        await githubLoginAction()
+        await githubLoginAction(mode)
       } catch (error) {
         toast.error('Failed to authenticate with GitHub')
         setLoadingProvider(null)
@@ -34,7 +37,7 @@ export function SocialLogin({ mode = 'login' }: SocialLoginProps) {
     setLoadingProvider('google')
     startTransition(async () => {
       try {
-        await googleLoginAction()
+        await googleLoginAction(mode)
       } catch (error) {
         toast.error('Failed to authenticate with Google')
         setLoadingProvider(null)
@@ -46,18 +49,18 @@ export function SocialLogin({ mode = 'login' }: SocialLoginProps) {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
+      <div className="space-y-2 flex flex-row gap-3">
         <Button
           type="button"
           variant="outline"
-          className="w-full"
+          className="w-1/2"
           onClick={handleGithubLogin}
           disabled={isPending}
         >
           {loadingProvider === 'github' ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : (
-            <Github className="mr-2 h-4 w-4" />
+            <FaGithub className="mr-2 h-4 w-4" />
           )}
           {actionText} with GitHub
         </Button>
@@ -65,7 +68,7 @@ export function SocialLogin({ mode = 'login' }: SocialLoginProps) {
         <Button
           type="button"
           variant="outline"
-          className="w-full"
+          className="w-1/2"
           onClick={handleGoogleLogin}
           disabled={isPending}
         >
