@@ -4,21 +4,21 @@ require('dotenv').config({ path: path.join(__dirname, '../.env') })
 
 // Initialize Appwrite client
 const client = new Client()
-  .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT)
-  .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID)
+  .setEndpoint(process.env.NEXT_APPWRITE_ENDPOINT)
+  .setProject(process.env.NEXT_APPWRITE_PROJECT_ID)
   .setKey(process.env.APPWRITE_API_KEY)
 
 const databases = new Databases(client)
 
 // Configuration
-const DATABASE_ID = process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID || 'crafted-db'
+const DATABASE_ID = process.env.NEXT_APPWRITE_DATABASE_ID || 'crafted-db'
 
 const COLLECTIONS = {
-  USERS: process.env.NEXT_PUBLIC_APPWRITE_USERS_COLLECTION_ID || 'users',
-  PROJECTS: process.env.NEXT_PUBLIC_APPWRITE_PROJECTS_COLLECTION_ID || 'projects',
-  TEMPLATES: process.env.NEXT_PUBLIC_APPWRITE_TEMPLATES_COLLECTION_ID || 'templates',
-  CATEGORIES: process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID || 'categories',
-  REVIEWS: process.env.NEXT_PUBLIC_APPWRITE_REVIEWS_COLLECTION_ID || 'reviews',
+  USERS: process.env.NEXT_APPWRITE_USERS_COLLECTION_ID || 'users',
+  PROJECTS: process.env.NEXT_APPWRITE_PROJECTS_COLLECTION_ID || 'projects',
+  TEMPLATES: process.env.NEXT_APPWRITE_TEMPLATES_COLLECTION_ID || 'templates',
+  CATEGORIES: process.env.NEXT_APPWRITE_CATEGORIES_COLLECTION_ID || 'categories',
+  REVIEWS: process.env.NEXT_APPWRITE_REVIEWS_COLLECTION_ID || 'reviews',
 }
 
 // Sample data
@@ -175,7 +175,7 @@ function logInfo(message) {
 async function seedCategories() {
   try {
     logInfo('Seeding categories...')
-    
+
     for (const category of categories) {
       try {
         await databases.createDocument(
@@ -193,7 +193,7 @@ async function seedCategories() {
         }
       }
     }
-    
+
     logSuccess('Categories seeded successfully')
   } catch (error) {
     logError(`Failed to seed categories: ${error.message}`)
@@ -204,7 +204,7 @@ async function seedCategories() {
 async function seedUsers() {
   try {
     logInfo('Seeding sample users...')
-    
+
     for (const user of sampleUsers) {
       try {
         await databases.createDocument(
@@ -222,7 +222,7 @@ async function seedUsers() {
         }
       }
     }
-    
+
     logSuccess('Sample users seeded successfully')
   } catch (error) {
     logError(`Failed to seed users: ${error.message}`)
@@ -233,7 +233,7 @@ async function seedUsers() {
 async function seedProjects() {
   try {
     logInfo('Seeding sample projects...')
-    
+
     for (const project of sampleProjects) {
       try {
         await databases.createDocument(
@@ -251,7 +251,7 @@ async function seedProjects() {
         }
       }
     }
-    
+
     logSuccess('Sample projects seeded successfully')
   } catch (error) {
     logError(`Failed to seed projects: ${error.message}`)
@@ -262,22 +262,22 @@ async function seedProjects() {
 async function seedTemplates() {
   try {
     logInfo('Seeding sample templates...')
-    
+
     // Get categories to link templates
     const categoriesResult = await databases.listDocuments(
       DATABASE_ID,
       COLLECTIONS.CATEGORIES
     )
-    
+
     if (categoriesResult.documents.length === 0) {
       log('  ⚠️  No categories found. Seeding categories first...', 'yellow')
       await seedCategories()
       return seedTemplates() // Retry
     }
-    
+
     const portfolioCategory = categoriesResult.documents.find(cat => cat.slug === 'portfolio')
     const dashboardCategory = categoriesResult.documents.find(cat => cat.slug === 'dashboard')
-    
+
     const sampleTemplates = [
       {
         name: 'Modern Developer Portfolio',
@@ -332,7 +332,7 @@ async function seedTemplates() {
         version: '2.1.0'
       }
     ]
-    
+
     for (const template of sampleTemplates) {
       try {
         await databases.createDocument(
@@ -350,7 +350,7 @@ async function seedTemplates() {
         }
       }
     }
-    
+
     logSuccess('Sample templates seeded successfully')
   } catch (error) {
     logError(`Failed to seed templates: ${error.message}`)
@@ -362,27 +362,27 @@ async function seedDatabase() {
   try {
     log('🌱 Starting database seeding...', 'blue')
     log('', 'reset')
-    
-    // Validate environment variables
+
+    // Validate environment variables (server-only)
     const requiredEnvVars = [
-      'NEXT_PUBLIC_APPWRITE_ENDPOINT',
-      'NEXT_PUBLIC_APPWRITE_PROJECT_ID',
+      'NEXT_APPWRITE_ENDPOINT',
+      'NEXT_APPWRITE_PROJECT_ID',
       'APPWRITE_API_KEY'
     ]
-    
+
     for (const envVar of requiredEnvVars) {
       if (!process.env[envVar]) {
         logError(`Missing required environment variable: ${envVar}`)
         process.exit(1)
       }
     }
-    
+
     // Seed data in order
     await seedCategories()
     await seedUsers()
     await seedProjects()
     await seedTemplates()
-    
+
     log('', 'reset')
     logSuccess('🎉 Database seeding completed successfully!')
     log('', 'reset')
@@ -393,7 +393,7 @@ async function seedDatabase() {
     log(`   Templates: 2 items`)
     log('', 'reset')
     log('✅ Your database is now populated with sample data!', 'green')
-    
+
   } catch (error) {
     logError(`Seeding failed: ${error.message}`)
     log('', 'reset')

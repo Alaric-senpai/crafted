@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { notFound } from 'next/navigation'
+import { notFound, useParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
@@ -20,6 +20,11 @@ import {
   Star,
   Calendar,
   Code,
+  Briefcase,
+  Users,
+  Trophy,
+  ArrowRight,
+  Share,
   MessageCircle,
   Loader2
 } from 'lucide-react'
@@ -33,13 +38,16 @@ interface PageProps {
   params: { handle: string }
 }
 
-export default function UserProfilePage({ params }: PageProps) {
+export default function UserProfilePage() {
+
+  const {handle} = useParams<{handle: string}>()
+
   const [activeTab, setActiveTab] = useState('projects')
 
   // Use hooks to fetch real data
-  const { user, loading: userLoading } = useUser(params.handle)
+  const { user, loading: userLoading } = useUser(handle)
   const { stats, loading: statsLoading } = useUserStats(user?.$id || '')
-  const { projects, loading: projectsLoading } = useUserProjects(user?.$id || '')
+  const { projects, loading: projectsLoading, total: totalProjects } = useUserProjects(user?.$id || '')
 
   const loading = userLoading || statsLoading
 
@@ -54,7 +62,6 @@ export default function UserProfilePage({ params }: PageProps) {
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
-        <Header />
         <main className="pt-20">
           <div className="container py-16">
             <div className="flex items-center justify-center">
@@ -63,7 +70,6 @@ export default function UserProfilePage({ params }: PageProps) {
             </div>
           </div>
         </main>
-        <Footer />
       </div>
     )
   }
@@ -74,7 +80,6 @@ export default function UserProfilePage({ params }: PageProps) {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
       
       <main className="pt-20">
         {/* Profile Header */}
@@ -442,8 +447,6 @@ export default function UserProfilePage({ params }: PageProps) {
           </div>
         </section>
       </main>
-      
-      <Footer />
     </div>
   )
 }

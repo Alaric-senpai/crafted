@@ -40,16 +40,16 @@ The updated Appwrite setup includes:
    ```
 
 2. Update the `.env.local` file with your Appwrite credentials:
-   ```env
-   # Appwrite Configuration
-   NEXT_PUBLIC_APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
-   NEXT_PUBLIC_APPWRITE_PROJECT_ID=your-project-id
-   APPWRITE_API_KEY=your-api-key
+  ```env
+  # Appwrite Configuration (server-only variables)
+  NEXT_APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
+  NEXT_APPWRITE_PROJECT_ID=your-project-id
+  APPWRITE_API_KEY=your-api-key
    
-   # Database Configuration
-   NEXT_PUBLIC_APPWRITE_DATABASE_ID=crafted-db
-   NEXT_PUBLIC_APPWRITE_STORAGE_BUCKET_ID=crafted-storage
-   ```
+  # Database Configuration
+  NEXT_APPWRITE_DATABASE_ID=crafted-db
+  NEXT_APPWRITE_STORAGE_BUCKET_ID=crafted-storage
+  ```
 
 ### Step 2: Install Dependencies
 

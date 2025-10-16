@@ -61,7 +61,6 @@ export default function DiscoverPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
       
       <main className="pt-20">
         {/* Hero Section */}
@@ -352,7 +351,6 @@ export default function DiscoverPage() {
         </section>
       </main>
       
-      <Footer />
     </div>
   )
 }

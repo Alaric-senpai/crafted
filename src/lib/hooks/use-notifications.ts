@@ -1,8 +1,8 @@
 "use client"
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { NotificationWithUser } from '@/types'
-import { notificationService } from '@/services/notifications'
+import * as notificationService from '@/services/notifications-client'
 import { toast } from 'sonner'
 
 export function useNotifications(userId: string, unreadOnly = false) {
@@ -11,11 +11,11 @@ export function useNotifications(userId: string, unreadOnly = false) {
   const [total, setTotal] = useState(0)
   const [unreadCount, setUnreadCount] = useState(0)
 
-  const fetchNotifications = async (limit = 20, offset = 0) => {
+  const fetchNotifications = useCallback(async (limit = 20, offset = 0) => {
     try {
       setLoading(true)
       const result = await notificationService.getUserNotifications(userId, limit, offset, unreadOnly)
-      
+
       setNotifications(result.notifications)
       setTotal(result.total)
       setUnreadCount(result.unreadCount)
@@ -25,21 +25,21 @@ export function useNotifications(userId: string, unreadOnly = false) {
     } finally {
       setLoading(false)
     }
-  }
+  }, [userId, unreadOnly])
 
   useEffect(() => {
     if (userId) {
       fetchNotifications()
     }
-  }, [userId, unreadOnly])
+  }, [fetchNotifications])
 
-  const markAsRead = async (notificationId: string) => {
+  const markAsRead = useCallback(async (notificationId: string) => {
     try {
       await notificationService.markAsRead(notificationId)
       // Update local state
-      setNotifications(prev => 
-        prev.map(notif => 
-          notif.$id === notificationId 
+      setNotifications(prev =>
+        prev.map(notif =>
+          notif.$id === notificationId
             ? { ...notif, isRead: true }
             : notif
         )
@@ -48,12 +48,12 @@ export function useNotifications(userId: string, unreadOnly = false) {
     } catch (error) {
       toast.error('Failed to mark notification as read')
     }
-  }
+  }, [])
 
-  const markAllAsRead = async () => {
+  const markAllAsRead = useCallback(async () => {
     try {
       await notificationService.markAllAsRead(userId)
-      setNotifications(prev => 
+      setNotifications(prev =>
         prev.map(notif => ({ ...notif, isRead: true }))
       )
       setUnreadCount(0)
@@ -61,7 +61,7 @@ export function useNotifications(userId: string, unreadOnly = false) {
     } catch (error) {
       toast.error('Failed to mark all notifications as read')
     }
-  }
+  }, [userId])
 
   return {
     notifications,
@@ -79,6 +79,8 @@ export function useUnreadNotificationCount(userId: string) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    let interval: ReturnType<typeof setInterval> | null = null
+
     const fetchUnreadCount = async () => {
       try {
         setLoading(true)
@@ -93,11 +95,13 @@ export function useUnreadNotificationCount(userId: string) {
 
     if (userId) {
       fetchUnreadCount()
-      
+
       // Poll for updates every 30 seconds
-      const interval = setInterval(fetchUnreadCount, 30000)
-      
-      return () => clearInterval(interval)
+      interval = setInterval(fetchUnreadCount, 30000)
+    }
+
+    return () => {
+      if (interval) clearInterval(interval)
     }
   }, [userId])
 

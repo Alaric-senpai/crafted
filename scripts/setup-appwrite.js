@@ -4,8 +4,8 @@ require('dotenv').config({ path: path.join(__dirname, '../.env') })
 
 // Initialize Appwrite client
 const client = new Client()
-  .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT)
-  .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID)
+  .setEndpoint(process.env.NEXT_APPWRITE_ENDPOINT)
+  .setProject(process.env.NEXT_APPWRITE_PROJECT_ID)
   .setKey(process.env.APPWRITE_API_KEY) // Server API key with full permissions
 
 const databases = new Databases(client)
@@ -13,22 +13,22 @@ const storage = new Storage(client)
 const users = new Users(client)
 
 // Configuration
-const DATABASE_ID = process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID || 'crafted-db'
-const STORAGE_BUCKET_ID = process.env.NEXT_PUBLIC_APPWRITE_STORAGE_BUCKET_ID || 'crafted-storage'
+const DATABASE_ID = process.env.NEXT_APPWRITE_DATABASE_ID || 'crafted-db'
+const STORAGE_BUCKET_ID = process.env.NEXT_APPWRITE_STORAGE_BUCKET_ID || 'crafted-storage'
 
 const COLLECTIONS = {
-  USERS: process.env.NEXT_PUBLIC_APPWRITE_USERS_COLLECTION_ID || 'users',
-  PROJECTS: process.env.NEXT_PUBLIC_APPWRITE_PROJECTS_COLLECTION_ID || 'projects',
-  LIKES: process.env.NEXT_PUBLIC_APPWRITE_LIKES_COLLECTION_ID || 'likes',
-  BOOKMARKS: process.env.NEXT_PUBLIC_APPWRITE_BOOKMARKS_COLLECTION_ID || 'bookmarks',
-  TEMPLATES: process.env.NEXT_PUBLIC_APPWRITE_TEMPLATES_COLLECTION_ID || 'templates',
-  CATEGORIES: process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID || 'categories',
-  REVIEWS: process.env.NEXT_PUBLIC_APPWRITE_REVIEWS_COLLECTION_ID || 'reviews',
-  DOWNLOADS: process.env.NEXT_PUBLIC_APPWRITE_DOWNLOADS_COLLECTION_ID || 'downloads',
-  SUPPORT_TICKETS: process.env.NEXT_PUBLIC_APPWRITE_SUPPORT_TICKETS_COLLECTION_ID || 'support_tickets',
-  FOLLOWERS: process.env.NEXT_PUBLIC_APPWRITE_FOLLOWERS_COLLECTION_ID || 'followers',
-  NOTIFICATIONS: process.env.NEXT_PUBLIC_APPWRITE_NOTIFICATIONS_COLLECTION_ID || 'notifications',
-  COMMENTS: process.env.NEXT_PUBLIC_APPWRITE_COMMENTS_COLLECTION_ID || 'comments',
+  USERS: process.env.NEXT_APPWRITE_USERS_COLLECTION_ID || 'users',
+  PROJECTS: process.env.NEXT_APPWRITE_PROJECTS_COLLECTION_ID || 'projects',
+  LIKES: process.env.NEXT_APPWRITE_LIKES_COLLECTION_ID || 'likes',
+  BOOKMARKS: process.env.NEXT_APPWRITE_BOOKMARKS_COLLECTION_ID || 'bookmarks',
+  TEMPLATES: process.env.NEXT_APPWRITE_TEMPLATES_COLLECTION_ID || 'templates',
+  CATEGORIES: process.env.NEXT_APPWRITE_CATEGORIES_COLLECTION_ID || 'categories',
+  REVIEWS: process.env.NEXT_APPWRITE_REVIEWS_COLLECTION_ID || 'reviews',
+  DOWNLOADS: process.env.NEXT_APPWRITE_DOWNLOADS_COLLECTION_ID || 'downloads',
+  SUPPORT_TICKETS: process.env.NEXT_APPWRITE_SUPPORT_TICKETS_COLLECTION_ID || 'support_tickets',
+  FOLLOWERS: process.env.NEXT_APPWRITE_FOLLOWERS_COLLECTION_ID || 'followers',
+  NOTIFICATIONS: process.env.NEXT_APPWRITE_NOTIFICATIONS_COLLECTION_ID || 'notifications',
+  COMMENTS: process.env.NEXT_APPWRITE_COMMENTS_COLLECTION_ID || 'comments',
 }
 
 // Color codes for console output
@@ -140,6 +140,7 @@ async function createUsersCollection() {
       { key: 'skills', type: 'string', size: 65535, required: false, array: true },
       { key: 'isVerified', type: 'boolean', required: false, default: false },
       { key: 'isPublic', type: 'boolean', required: false, default: true },
+      { key: "role", type: "enum", elements: ["client", "admin", "moderator"], required: false, default: "user" },
     ]
 
     for (const attr of attributes) {
@@ -719,7 +720,7 @@ async function createReviewsCollection() {
     const attributes = [
       { key: 'userId', type: 'string', size: 255, required: true },
       { key: 'templateId', type: 'string', size: 255, required: true },
-      { key: 'rating', type: 'integer', required: true  },
+      { key: 'rating', type: 'integer', required: true },
       { key: 'title', type: 'string', size: 255, required: false },
       { key: 'comment', type: 'string', size: 2000, required: false },
       { key: 'helpful', type: 'integer', required: false, default: 0 },
@@ -1227,10 +1228,10 @@ async function setupAppwrite() {
     log('🚀 Starting Appwrite setup for Crafted...', 'blue')
     log('', 'reset')
 
-    // Validate environment variables
+    // Validate environment variables (server-only)
     const requiredEnvVars = [
-      'NEXT_PUBLIC_APPWRITE_ENDPOINT',
-      'NEXT_PUBLIC_APPWRITE_PROJECT_ID',
+      'NEXT_APPWRITE_ENDPOINT',
+      'NEXT_APPWRITE_PROJECT_ID',
       'APPWRITE_API_KEY'
     ]
 

@@ -46,12 +46,12 @@ A modern, fullstack portfolio builder designed for developers and UI/UX designer
    cp .env.example .env
    ```
    
-   Fill in your Appwrite configuration:
-   ```env
-   NEXT_PUBLIC_APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
-   NEXT_PUBLIC_APPWRITE_PROJECT_ID=your_project_id
-   APPWRITE_API_KEY=your_server_api_key
-   ```
+  Fill in your Appwrite configuration (server-only variables):
+  ```env
+  NEXT_APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
+  NEXT_APPWRITE_PROJECT_ID=your_project_id
+  APPWRITE_API_KEY=your_server_api_key
+  ```
 
 4. **Set up Appwrite backend (Automated)**
    ```bash
@@ -227,7 +227,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-**Built with ❤️ by MiniMax Agent**
+**Built with ❤️ by [Alaric Senpai](https://devcharles.me)**
 
 
     "paths": {

@@ -37,14 +37,14 @@ This guide will help you set up the complete Appwrite backend for Crafted using 
 
 2. **Fill in your Appwrite credentials**
    ```env
-   # Required for setup
-   NEXT_PUBLIC_APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
-   NEXT_PUBLIC_APPWRITE_PROJECT_ID=your_project_id_here
+   # Required for setup (server-only variables)
+   NEXT_APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
+   NEXT_APPWRITE_PROJECT_ID=your_project_id_here
    APPWRITE_API_KEY=your_server_api_key_here
-   
+ 
    # Optional: Customize database/storage names
-   NEXT_PUBLIC_APPWRITE_DATABASE_ID=crafted-db
-   NEXT_PUBLIC_APPWRITE_STORAGE_BUCKET_ID=crafted-storage
+   NEXT_APPWRITE_DATABASE_ID=crafted-db
+   NEXT_APPWRITE_STORAGE_BUCKET_ID=crafted-storage
    ```
 
 ### 4. Run the Setup Script

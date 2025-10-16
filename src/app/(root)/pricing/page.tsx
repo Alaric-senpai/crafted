@@ -20,6 +20,7 @@ import Link from 'next/link'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { ROUTES } from '@/constants'
+import PricingCard from '@/components/Cards/PricingCard'
 
 const plans = [
   {
@@ -39,7 +40,7 @@ const plans = [
       { name: 'White Label', included: false }
     ],
     cta: 'Get Started Free',
-    href: ROUTES.AUTH
+    href: ROUTES.AUTH.LOGIN
   },
   {
     name: 'Pro',
@@ -58,7 +59,7 @@ const plans = [
       { name: 'White Label', included: false }
     ],
     cta: 'Start Pro Trial',
-    href: ROUTES.AUTH
+    href: ROUTES.AUTH.LOGIN
   },
   {
     name: 'Team',
@@ -77,7 +78,7 @@ const plans = [
       { name: 'White Label', included: false }
     ],
     cta: 'Start Team Trial',
-    href: ROUTES.AUTH
+    href: ROUTES.AUTH.LOGIN
   },
   {
     name: 'Enterprise',
@@ -133,7 +134,6 @@ export default function PricingPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
       
       <main className="pt-20">
         {/* Hero Section */}
@@ -192,84 +192,10 @@ export default function PricingPage() {
           <div className="container">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
               {plans.map((plan, index) => {
-                const Icon = plan.icon
                 const price = billingCycle === 'yearly' ? Math.floor(plan.price * 0.8) : plan.price
                 
                 return (
-                  <Card 
-                    key={plan.name} 
-                    className={`relative overflow-hidden transition-all duration-300 hover:-translate-y-2 ${
-                      plan.popular 
-                        ? 'ring-2 ring-primary shadow-xl shadow-primary/20 scale-105' 
-                        : 'glass border-0 shadow-lg hover:shadow-xl'
-                    }`}
-                  >
-                    {plan.popular && (
-                      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-primary" />
-                    )}
-                    
-                    <CardHeader className="text-center pb-4">
-                      {plan.popular && (
-                        <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 btn-glow">
-                          <Star className="mr-1 h-3 w-3" />
-                          Most Popular
-                        </Badge>
-                      )}
-                      
-                      <div className={`mx-auto w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${
-                        plan.popular 
-                          ? 'bg-primary text-primary-foreground' 
-                          : 'bg-primary/10 text-primary'
-                      }`}>
-                        <Icon className="h-6 w-6" />
-                      </div>
-                      
-                      <CardTitle className="text-xl font-bold">{plan.name}</CardTitle>
-                      <p className="text-sm text-muted-foreground">{plan.description}</p>
-                      
-                      <div className="mt-4">
-                        <div className="flex items-baseline justify-center gap-1">
-                          <span className="text-4xl font-bold">${price}</span>
-                          <span className="text-muted-foreground">/month</span>
-                        </div>
-                        {billingCycle === 'yearly' && plan.price > 0 && (
-                          <p className="text-xs text-muted-foreground mt-1">
-                            <span className="line-through">${plan.price}/month</span> billed annually
-                          </p>
-                        )}
-                      </div>
-                    </CardHeader>
-
-                    <CardContent className="space-y-4">
-                      <Button 
-                        className={`w-full ${plan.popular ? 'btn-glow' : ''}`}
-                        variant={plan.popular ? 'default' : 'outline'}
-                        asChild
-                      >
-                        <Link href={plan.href}>
-                          {plan.cta}
-                          <ArrowRight className="ml-2 h-4 w-4" />
-                        </Link>
-                      </Button>
-                      
-                      <ul className="space-y-3">
-                        {plan.features.map((feature, featureIndex) => (
-                          <li key={featureIndex} className="flex items-center gap-3">
-                            {feature.included ? (
-                              <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
-                            ) : (
-                              <X className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                            )}
-                            <span className={`text-sm ${
-                              feature.included ? 'text-foreground' : 'text-muted-foreground'
-                            }`}>
-                              {feature.name}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </CardContent>
-                  </Card>
+                  <PricingCard key={index} plan={plan} icon={plan.icon} price={price} billingCycle={billingCycle} />
                 )
               })}
             </div>
@@ -390,7 +316,7 @@ export default function PricingPage() {
                 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                   <Button size="lg" className="btn-glow" asChild>
-                    <Link href={ROUTES.AUTH}>
+                    <Link href={ROUTES.AUTH.LOGIN}>
                       <Sparkles className="mr-2 h-5 w-5" />
                       Start Free Trial
                       <ArrowRight className="ml-2 h-5 w-5" />
@@ -408,7 +334,6 @@ export default function PricingPage() {
         </section>
       </main>
 
-      <Footer />
     </div>
   )
 }

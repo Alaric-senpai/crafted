@@ -86,7 +86,6 @@ export default function MarketplacePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
       
       <main className="pt-20">
         {/* Hero Section */}
@@ -425,7 +424,6 @@ export default function MarketplacePage() {
         </section>
       </main>
       
-      <Footer />
     </div>
   )
 }

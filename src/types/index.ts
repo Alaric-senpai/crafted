@@ -1,7 +1,7 @@
-export interface User {
-  $id: string
-  $createdAt: string
-  $updatedAt: string
+import { Models } from "node-appwrite"
+
+export interface User extends Models.Document {
+
   name: string
   email: string
   handle: string
@@ -17,10 +17,8 @@ export interface User {
   isPublic: boolean
 }
 
-export interface Project {
-  $id: string
-  $createdAt: string
-  $updatedAt: string
+export interface Project extends Models.Document {
+
   userId: string
   title: string
   description: string
@@ -36,16 +34,14 @@ export interface Project {
   viewsCount: number
 }
 
-export interface Like {
-  $id: string
-  $createdAt: string
+export interface Like extends Models.Document {
+
   userId: string
   projectId: string
 }
 
-export interface Bookmark {
-  $id: string
-  $createdAt: string
+export interface Bookmark extends Models.Document {
+
   userId: string
   projectId: string
 }
@@ -96,10 +92,8 @@ export interface UploadedFile {
 
 // New interfaces for marketplace and additional functionality
 
-export interface Template {
-  $id: string
-  $createdAt: string
-  $updatedAt: string
+export interface Template extends Models.Document {
+
   name: string
   description: string
   longDescription?: string
@@ -132,10 +126,8 @@ export interface TemplateWithAuthor extends Template {
   userReview?: Review
 }
 
-export interface Category {
-  $id: string
-  $createdAt: string
-  $updatedAt: string
+export interface Category extends Models.Document {
+
   name: string
   slug: string
   description?: string
@@ -151,10 +143,8 @@ export interface CategoryWithCount extends Category {
   subcategories?: CategoryWithCount[]
 }
 
-export interface Review {
-  $id: string
-  $createdAt: string
-  $updatedAt: string
+export interface Review extends Models.Document {
+
   userId: string
   templateId: string
   rating: number
@@ -168,19 +158,16 @@ export interface ReviewWithUser extends Review {
   user: User
 }
 
-export interface Download {
-  $id: string
-  $createdAt: string
+export interface Download extends Models.Document {
+
   userId: string
   templateId: string
   ipAddress?: string
   userAgent?: string
 }
 
-export interface SupportTicket {
-  $id: string
-  $createdAt: string
-  $updatedAt: string
+export interface SupportTicket extends Models.Document {
+
   userId: string
   email: string
   name: string
@@ -195,9 +182,8 @@ export interface SupportTicket {
   resolvedAt?: string
 }
 
-export interface Follower {
-  $id: string
-  $createdAt: string
+export interface Follower extends Models.Document {
+
   followerId: string
   followingId: string
 }
@@ -207,9 +193,8 @@ export interface FollowerWithUser extends Follower {
   following: User
 }
 
-export interface Notification {
-  $id: string
-  $createdAt: string
+export interface Notification extends Models.Document {
+
   userId: string
   type: 'like' | 'comment' | 'follow' | 'project_featured' | 'template_approved' | 'template_rejected'
   title: string
@@ -224,10 +209,8 @@ export interface NotificationWithUser extends Notification {
   fromUser?: User
 }
 
-export interface Comment {
-  $id: string
-  $createdAt: string
-  $updatedAt: string
+export interface Comment extends Models.Document {
+
   userId: string
   projectId: string
   content: string
@@ -261,7 +244,7 @@ export interface TemplateFilters {
   priceMax?: number
   rating?: number
   query?: string
-  sortBy?: 'newest' | 'oldest' | 'popular' | 'rating' | 'downloads' | 'price-low' | 'price-high'
+  sortBy?: 'newest' | 'oldest' | 'popular' | 'rating' | 'downloads' | 'price-low' | 'price-high'|'featured'
 }
 
 // Marketplace stats

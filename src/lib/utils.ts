@@ -63,7 +63,7 @@ export function isValidUrl(url: string): boolean {
 }
 
 export function getImageUrl(bucketId: string, fileId: string): string {
-  return `${process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT}/storage/buckets/${bucketId}/files/${fileId}/view?project=${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}`
+  return `${process.env.NEXT_APPWRITE_ENDPOINT}/storage/buckets/${bucketId}/files/${fileId}/view?project=${process.env.NEXT_APPWRITE_PROJECT_ID}`
 }
 
 export function getInitials(name: string): string {
@@ -103,4 +103,16 @@ export function validateHandle(handle: string): { isValid: boolean; error?: stri
   }
 
   return { isValid: true }
+}
+export function generateHandle(name: string): string {
+  const baseHandle = name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 15)
+  const randomSuffix = Math.random().toString(36).substring(2, 6)
+  return `${baseHandle}${randomSuffix}`
+}
+
+export function generateSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
 }

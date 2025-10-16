@@ -6,6 +6,7 @@ import { ArrowRight, Github, Star, Sparkles, Zap, Users } from 'lucide-react'
 import Link from 'next/link'
 import { ROUTES } from '@/constants'
 import { useEffect, useRef, useState } from 'react'
+import { FaGithub } from 'react-icons/fa'
 
 export function HeroSection() {
   const [isVisible, setIsVisible] = useState(false)
@@ -72,7 +73,7 @@ export function HeroSection() {
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16 animate-scale-in">
             <Button size="lg" className="btn-glow h-14 px-8 text-lg font-medium" asChild>
-              <Link href={ROUTES.AUTH}>
+              <Link href={ROUTES.AUTH.REGISTER}>
                 <Zap className="mr-2 h-5 w-5" />
                 Get Started Free
                 <ArrowRight className="ml-2 h-5 w-5" />
@@ -80,35 +81,35 @@ export function HeroSection() {
             </Button>
             <Button variant="outline" size="lg" className="h-14 px-8 text-lg glass" asChild>
               <Link href="#showcase">
-                <Github className="mr-2 h-5 w-5" />
+                <FaGithub className="mr-2 h-5 w-5" />
                 View Examples
               </Link>
             </Button>
           </div>
 
           {/* Trust indicators */}
-          <div className="mb-12 animate-fade-in" style={{ animationDelay: '0.4s' }}>
+          {/* <div className="mb-12 animate-fade-in" style={{ animationDelay: '0.4s' }}>
             <p className="text-sm text-muted-foreground mb-4">Trusted by developers at</p>
             <div className="flex items-center justify-center gap-8 opacity-60">
               {['Google', 'Microsoft', 'Meta', 'Netflix', 'Spotify'].map((company) => (
                 <div key={company} className="text-lg font-semibold">{company}</div>
               ))}
             </div>
-          </div>
+          </div> */}
 
           {/* Stats */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mx-auto max-w-2xl animate-fade-in" style={{ animationDelay: '0.6s' }}>
             <div className="glass p-6 rounded-2xl card-hover">
               <div className="flex items-center justify-center mb-2">
                 <Users className="h-6 w-6 text-primary mr-2" />
-                <div className="text-3xl font-bold text-gradient">25K+</div>
+                <div className="text-3xl font-bold text-gradient">25+</div>
               </div>
               <div className="text-sm text-muted-foreground">Active Developers</div>
             </div>
             <div className="glass p-6 rounded-2xl card-hover">
               <div className="flex items-center justify-center mb-2">
                 <Star className="h-6 w-6 text-primary mr-2" />
-                <div className="text-3xl font-bold text-gradient">150K+</div>
+                <div className="text-3xl font-bold text-gradient">15+</div>
               </div>
               <div className="text-sm text-muted-foreground">Portfolios Created</div>
             </div>

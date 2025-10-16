@@ -35,14 +35,14 @@ const features = [
     color: 'bg-pink-500/10 text-pink-600',
     iconColor: 'text-pink-600'
   },
-  {
-    icon: Globe,
-    title: 'Custom Domains',
-    description: 'Use your own domain or get a free crafted.dev subdomain for professional presence.',
-    badge: 'Pro',
-    color: 'bg-blue-500/10 text-blue-600',
-    iconColor: 'text-blue-600'
-  },
+  // {
+  //   icon: Globe,
+  //   title: 'Custom Domains',
+  //   description: 'Use your own domain or get a free crafted.dev subdomain for professional presence.',
+  //   badge: 'Pro',
+  //   color: 'bg-blue-500/10 text-blue-600',
+  //   iconColor: 'text-blue-600'
+  // },
   {
     icon: Search,
     title: 'SEO Optimized',

@@ -1,15 +1,16 @@
 "use server"
 
-import { account, databases, APPWRITE_CONFIG } from '@/lib/appwrite'
-import { authService } from '@/services/auth'
+import { createAccount as serverCreateAccount, login as serverLogin, getCurrentUser as serverGetCurrentUser, logout as serverLogout, createUserProfile as serverCreateUserProfile, isHandleAvailable as serverIsHandleAvailable } from '@/services/auth'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
-import { OAuthProvider } from 'appwrite'
+import { OAuthProvider } from 'node-appwrite'
 import { z } from 'zod'
 import { ROUTES } from '@/constants'
-import { SessionCookies } from '@/lib/cookies'
-import { EmailService } from '@/lib/email'
+import { SessionCookies } from '@/lib/cookies/cookies'
 import { ActionMode } from '@/components/forms/social-login'
+import { CreateAdminClient, CreateClientSession } from './clients'
+import { sendWelcomeEmail } from './mailing'
+import { generateHandle } from './utils'
 
 // Validation schemas
 const loginSchema = z.object({
@@ -53,8 +54,8 @@ export async function loginAction(prevState: any, formData: FormData): Promise<A
     const validatedData = loginSchema.parse(data)
 
     // Attempt login
-    const session = await authService.login(validatedData.email, validatedData.password)
-    
+    const session = await serverLogin(validatedData.email, validatedData.password)
+
     // Set session cookie
     if (session && session.$id) {
       await SessionCookies.setSession(session.$id)
@@ -66,21 +67,21 @@ export async function loginAction(prevState: any, formData: FormData): Promise<A
     }
   } catch (error: any) {
     console.error('Login error:', error)
-    
+
     if (error.code === 401) {
       return {
         success: false,
         error: 'Invalid email or password',
       }
     }
-    
+
     if (error.name === 'ZodError') {
       return {
         success: false,
         error: error.errors[0]?.message || 'Validation error',
       }
     }
-    
+
     return {
       success: false,
       error: error.message || 'Failed to sign in. Please try again.',
@@ -101,24 +102,31 @@ export async function registerAction(prevState: any, formData: FormData): Promis
     // Validate input
     const validatedData = registerSchema.parse(data)
 
-    // Check if user already exists
+    // Check if user already exists (i.e. already logged in)
     try {
-      await account.get()
-      return {
-        success: false,
-        error: 'You are already logged in',
+      const client = await CreateClientSession()
+      if (client) {
+        try {
+          await client.accounts.get()
+          return {
+            success: false,
+            error: 'You are already logged in',
+          }
+        } catch {
+          // not actually logged in, continue
+        }
       }
-    } catch {
-      // User not logged in, continue with registration
+    } catch (err) {
+      // ignore and continue
     }
 
     // Create account
-    const session = await authService.createAccount(
+    const session = await serverCreateAccount(
       validatedData.email,
       validatedData.password,
       validatedData.name
     )
-    
+
     // Set session cookie
     if (session && session.$id) {
       await SessionCookies.setSession(session.$id)
@@ -126,7 +134,7 @@ export async function registerAction(prevState: any, formData: FormData): Promis
 
     // Send welcome email
     try {
-      await EmailService.sendWelcomeEmail(validatedData.email, validatedData.name)
+      await sendWelcomeEmail(validatedData.email, validatedData.name)
     } catch (emailError) {
       console.error('Failed to send welcome email:', emailError)
       // Don't fail registration if email fails
@@ -138,21 +146,21 @@ export async function registerAction(prevState: any, formData: FormData): Promis
     }
   } catch (error: any) {
     console.error('Registration error:', error)
-    
+
     if (error.code === 409) {
       return {
         success: false,
         error: 'An account with this email already exists',
       }
     }
-    
+
     if (error.name === 'ZodError') {
       return {
         success: false,
         error: error.errors[0]?.message || 'Validation error',
       }
     }
-    
+
     return {
       success: false,
       error: error.message || 'Failed to create account. Please try again.',
@@ -163,21 +171,21 @@ export async function registerAction(prevState: any, formData: FormData): Promis
 // Logout user
 export async function logoutAction(): Promise<AuthResult> {
   try {
-    await authService.logout()
-    
+    await serverLogout()
+
     // Clear session cookie
     await SessionCookies.clearSession()
-    
+
     return {
       success: true,
       redirectTo: ROUTES.HOME,
     }
   } catch (error: any) {
     console.error('Logout error:', error)
-    
+
     // Clear session cookie even if logout fails
     await SessionCookies.clearSession()
-    
+
     return {
       success: false,
       error: 'Failed to logout. Please try again.',
@@ -186,14 +194,16 @@ export async function logoutAction(): Promise<AuthResult> {
 }
 
 // GitHub OAuth login
-export async function githubLoginAction(mode:ActionMode = 'login'): Promise<void> {
+export async function githubLoginAction(mode: ActionMode = 'login'): Promise<void> {
   const origin = await getOrigin()
   const successUrl = `${origin}/auth/oauth-callback`
   const failureUrl = `${origin}/auth/${mode == 'login' ? 'sign-in' : 'register'}?error=oauth_failed`
 
+
   try {
     // Create OAuth2 session
-    const redirectUrl = account.createOAuth2Session(
+    const { accounts: account } = await CreateAdminClient()
+    const redirectUrl = await account.createOAuth2Token(
       OAuthProvider.Github,
       successUrl,
       failureUrl
@@ -204,27 +214,27 @@ export async function githubLoginAction(mode:ActionMode = 'login'): Promise<void
     }
 
   } catch (error: any) {
-    console.error('Google OAuth error:', error)
+    console.error('GitHub OAuth error:', error)
     redirect(failureUrl)
   }
 }
 
 // Google OAuth login
-export async function googleLoginAction(mode:ActionMode = 'login'): Promise<void> {
-    const origin = await getOrigin()
-    const successUrl = `${origin}/auth/oauth-callback`
-    const failureUrl = `${origin}/auth/${mode == 'login' ? 'sign-in': 'register'}?error=oauth_failed`
-    
+export async function googleLoginAction(mode: ActionMode = 'login'): Promise<void> {
+  const origin = await getOrigin()
+  const successUrl = `${origin}/auth/oauth-callback`
+  const failureUrl = `${origin}/auth/${mode == 'login' ? 'sign-in' : 'register'}?error=oauth_failed`
+
   try {
     // Create OAuth2 session
-    const redirectUrl = account.createOAuth2Session({
-      provider:OAuthProvider.Google,
-      success:successUrl,
-      failure:failureUrl
+    const { accounts: account } = await CreateAdminClient()
+    const redirectUrl = account.createOAuth2Token(
+      OAuthProvider.Google,
+      successUrl,
+      failureUrl
 
-    }
     )
-    if(redirectUrl){
+    if (redirectUrl) {
       redirect(redirectUrl.toString())
     }
 
@@ -237,25 +247,27 @@ export async function googleLoginAction(mode:ActionMode = 'login'): Promise<void
 // Handle OAuth callback
 export async function handleOAuthCallback(userId: string, secret: string): Promise<AuthResult> {
   try {
+
+    const { accounts: account } = await CreateAdminClient()
     // Create session from OAuth callback
     await account.createSession(userId, secret)
-    
+
     // Get user account info
     const user = await account.get()
-    
+
     // Check if user profile exists in database
-    const existingProfile = await authService.getCurrentUser()
-    
+    const existingProfile = await serverGetCurrentUser()
+
     if (!existingProfile) {
       // Create user profile for OAuth user
-      await authService.createUserProfile({
+      await serverCreateUserProfile({
         userId: user.$id,
         email: user.email,
         name: user.name,
-        handle: authService.generateHandle(user.name),
+        handle: generateHandle(user.name),
       })
     }
-    
+
     return {
       success: true,
       redirectTo: ROUTES.DASHBOARD,
@@ -272,7 +284,7 @@ export async function handleOAuthCallback(userId: string, secret: string): Promi
 // Check if handle is available
 export async function checkHandleAvailability(handle: string): Promise<{ available: boolean }> {
   try {
-    const available = await authService.isHandleAvailable(handle)
+    const available = await serverIsHandleAvailable(handle)
     return { available }
   } catch (error) {
     console.error('Handle check error:', error)

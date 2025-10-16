@@ -1,14 +1,8 @@
+'use server'
 import { cookies } from 'next/headers';
+import { CookieOptions } from './types';
 
-export interface CookieOptions {
-  maxAge?: number;
-  expires?: Date;
-  path?: string;
-  domain?: string;
-  secure?: boolean;
-  httpOnly?: boolean;
-  sameSite?: 'strict' | 'lax' | 'none';
-}
+
 
 export const DEFAULT_COOKIE_OPTIONS: CookieOptions = {
   httpOnly: true,
@@ -30,17 +24,17 @@ export class CookieManager {
     value: string,
     options: CookieOptions = {}
   ): Promise<void> {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const finalOptions = { ...DEFAULT_COOKIE_OPTIONS, ...options };
     
-    cookieStore.set(name, value, finalOptions);
+     cookieStore.set(name, value, finalOptions);
   }
 
   /**
    * Get a cookie value
    */
   static async get(name: string): Promise<string | undefined> {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const cookie = cookieStore.get(name);
     return cookie?.value;
   }
@@ -49,7 +43,7 @@ export class CookieManager {
    * Delete a cookie
    */
   static async delete(name: string): Promise<void> {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     cookieStore.delete(name);
   }
 
@@ -57,7 +51,7 @@ export class CookieManager {
    * Check if a cookie exists
    */
   static async has(name: string): Promise<boolean> {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     return cookieStore.has(name);
   }
 
@@ -65,7 +59,7 @@ export class CookieManager {
    * Get all cookies
    */
   static async getAll(): Promise<{ [key: string]: string }> {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const all = cookieStore.getAll();
     return all.reduce((acc, cookie) => {
       acc[cookie.name] = cookie.value;
@@ -154,68 +148,3 @@ export class SessionCookies {
   }
 }
 
-/**
- * Client-side cookie utilities
- */
-export class ClientCookies {
-  /**
-   * Set a client-side cookie
-   */
-  static set(
-    name: string,
-    value: string,
-    options: Partial<CookieOptions> = {}
-  ): void {
-    if (typeof document === 'undefined') return;
-
-    const expires = options.expires 
-      ? options.expires.toUTCString()
-      : options.maxAge
-      ? new Date(Date.now() + options.maxAge * 1000).toUTCString()
-      : '';
-
-    const cookieString = [
-      `${name}=${encodeURIComponent(value)}`,
-      expires && `expires=${expires}`,
-      options.path && `path=${options.path}`,
-      options.domain && `domain=${options.domain}`,
-      options.secure && 'secure',
-      options.sameSite && `samesite=${options.sameSite}`,
-    ].filter(Boolean).join('; ');
-
-    document.cookie = cookieString;
-  }
-
-  /**
-   * Get a client-side cookie
-   */
-  static get(name: string): string | null {
-    if (typeof document === 'undefined') return null;
-
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    
-    if (parts.length === 2) {
-      const cookieValue = parts.pop()?.split(';').shift();
-      return cookieValue ? decodeURIComponent(cookieValue) : null;
-    }
-    
-    return null;
-  }
-
-  /**
-   * Delete a client-side cookie
-   */
-  static delete(name: string, path: string = '/'): void {
-    if (typeof document === 'undefined') return;
-    
-    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=${path}`;
-  }
-
-  /**
-   * Check if a client-side cookie exists
-   */
-  static has(name: string): boolean {
-    return this.get(name) !== null;
-  }
-}

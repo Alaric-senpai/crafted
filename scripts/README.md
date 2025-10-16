@@ -43,17 +43,17 @@ npm run appwrite:full-setup
 ## 🔧 Requirements
 
 ### Environment Variables
-Ensure these are set in your `.env.local`:
+Ensure these are set in your `.env.local` (server-only variables):
 
 ```env
 # Required
-NEXT_PUBLIC_APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
-NEXT_PUBLIC_APPWRITE_PROJECT_ID=your_project_id
+NEXT_APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
+NEXT_APPWRITE_PROJECT_ID=your_project_id
 APPWRITE_API_KEY=your_server_api_key
 
 # Optional (will use defaults)
-NEXT_PUBLIC_APPWRITE_DATABASE_ID=crafted-db
-NEXT_PUBLIC_APPWRITE_STORAGE_BUCKET_ID=crafted-storage
+NEXT_APPWRITE_DATABASE_ID=crafted-db
+NEXT_APPWRITE_STORAGE_BUCKET_ID=crafted-storage
 ```
 
 ### API Key Permissions
@@ -147,7 +147,7 @@ Total: 8 | Passed: 8 | Failed: 0
    ```
    ❌ Project with ID 'xxx' not found
    ```
-   **Solution**: Verify `NEXT_PUBLIC_APPWRITE_PROJECT_ID` is correct
+   **Solution**: Verify `NEXT_APPWRITE_PROJECT_ID` is correct
 
 3. **Network Error**
    ```

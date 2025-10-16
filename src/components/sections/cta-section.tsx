@@ -49,12 +49,12 @@ export function CTASection() {
             <div className="absolute top-1/2 left-16 w-12 h-12 bg-white/10 rounded-full blur-lg animate-float" style={{ animationDelay: '4s' }} />
             
             <div className="relative text-center text-white">
-              <Badge variant="secondary" className="mb-6 bg-white/20 text-white border-white/30 backdrop-blur-sm">
+              <Badge variant="secondary" className="mb-6 bg-white/20 text-white border-white/30 ">
                 <Users className="mr-2 h-4 w-4" />
-                Join 25,000+ developers worldwide
+                Join 20+ developers countrywide
               </Badge>
               
-              <h2 className="mb-6 text-4xl font-bold tracking-tight sm:text-6xl lg:text-7xl animate-glow">
+              <h2 className="mb-6 text-4xl font-bold tracking-tight sm:text-6xl lg:text-7xl ">
                 Ready to showcase
                 <br />
                 <span className="text-yellow-300">your amazing work?</span>
@@ -76,10 +76,10 @@ export function CTASection() {
                   <CheckCircle className="h-4 w-4 text-green-300" />
                   <span>GitHub integration</span>
                 </div>
-                <div className="flex items-center gap-2 bg-white/10 rounded-full px-3 py-1 backdrop-blur-sm">
+                {/* <div className="flex items-center gap-2 bg-white/10 rounded-full px-3 py-1 backdrop-blur-sm">
                   <CheckCircle className="h-4 w-4 text-green-300" />
                   <span>Custom domains</span>
-                </div>
+                </div> */}
                 <div className="flex items-center gap-2 bg-white/10 rounded-full px-3 py-1 backdrop-blur-sm">
                   <CheckCircle className="h-4 w-4 text-green-300" />
                   <span>SEO optimized</span>
@@ -88,7 +88,7 @@ export function CTASection() {
               
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
                 <Button size="lg" variant="secondary" className="btn-glow h-14 px-8 text-lg font-medium shadow-xl hover:shadow-2xl" asChild>
-                  <Link href={ROUTES.AUTH}>
+                  <Link href={ROUTES.AUTH.LOGIN}>
                     <Zap className="mr-2 h-5 w-5" />
                     Start Building Now
                     <ArrowRight className="ml-2 h-5 w-5" />
@@ -96,8 +96,8 @@ export function CTASection() {
                 </Button>
                 <Button 
                   size="lg" 
-                  variant="outline" 
-                  className="border-white/20 text-white hover:bg-white/10 h-14 px-8 text-lg backdrop-blur-sm glass" 
+                  variant="secondary" 
+                  className="border-white/20  hover:bg-white/10 h-14 px-8 text-lg backdrop-blur-sm glass" 
                   asChild
                 >
                   <Link href={ROUTES.DISCOVER}>
@@ -108,14 +108,14 @@ export function CTASection() {
               </div>
 
               {/* Trust indicators */}
-              <div className="text-sm opacity-80">
+              {/* <div className="text-sm opacity-80">
                 <p className="mb-2">Trusted by developers at</p>
                 <div className="flex items-center justify-center gap-6">
                   {['Google', 'Microsoft', 'Meta', 'Netflix', 'Airbnb'].map((company) => (
                     <span key={company} className="font-medium">{company}</span>
                   ))}
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>

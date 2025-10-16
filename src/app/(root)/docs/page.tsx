@@ -128,7 +128,6 @@ export default function DocsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
       
       <main className="pt-20">
         {/* Hero Section */}
@@ -353,7 +352,7 @@ export default function DocsPage() {
                 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                   <Button size="lg" className="btn-glow" asChild>
-                    <Link href={ROUTES.AUTH}>
+                    <Link href={ROUTES.AUTH.REGISTER}>
                       <PlayCircle className="mr-2 h-5 w-5" />
                       Start Building
                       <ArrowRight className="ml-2 h-5 w-5" />
@@ -372,7 +371,6 @@ export default function DocsPage() {
         </section>
       </main>
 
-      <Footer />
     </div>
   )
 }

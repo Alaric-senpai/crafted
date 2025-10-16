@@ -1,8 +1,8 @@
 "use client"
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Project, ProjectWithUser, SearchFilters, PaginationMeta } from '@/types'
-import { projectService } from '@/services/projects'
+import * as projectService from '@/services/projects-client'
 import { toast } from 'sonner'
 
 export function useProjects(filters?: SearchFilters) {
@@ -10,12 +10,12 @@ export function useProjects(filters?: SearchFilters) {
   const [loading, setLoading] = useState(true)
   const [meta, setMeta] = useState<PaginationMeta | null>(null)
 
-  const fetchProjects = async (page = 1, limit = 12) => {
+  const fetchProjects = useCallback(async (page = 1, limit = 12) => {
     try {
       setLoading(true)
       const offset = (page - 1) * limit
       const result = await projectService.searchProjects(filters || {}, limit, offset)
-      
+
       setProjects(result.projects)
       setMeta(result.meta)
     } catch (error) {
@@ -24,11 +24,11 @@ export function useProjects(filters?: SearchFilters) {
     } finally {
       setLoading(false)
     }
-  }
+  }, [filters])
 
   useEffect(() => {
     fetchProjects()
-  }, [filters])
+  }, [fetchProjects])
 
   return {
     projects,
@@ -47,7 +47,7 @@ export function useUserProjects(userId: string) {
     try {
       setLoading(true)
       const result = await projectService.getUserProjects(userId, limit, offset)
-      
+
       setProjects(result.projects)
       setTotal(result.total)
     } catch (error) {
@@ -82,7 +82,7 @@ export function useProject(projectId: string) {
         setLoading(true)
         const projectData = await projectService.getProject(projectId)
         setProject(projectData)
-        
+
         // Increment views
         if (projectData) {
           projectService.incrementViews(projectId)

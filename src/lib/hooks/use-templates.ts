@@ -1,8 +1,8 @@
 "use client"
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Template, TemplateWithAuthor, TemplateFilters, PaginationMeta } from '@/types'
-import { templateService } from '@/services/templates'
+import * as templateService from '@/services/templates-client'
 import { toast } from 'sonner'
 
 export function useTemplates(filters?: TemplateFilters) {
@@ -10,12 +10,12 @@ export function useTemplates(filters?: TemplateFilters) {
   const [loading, setLoading] = useState(true)
   const [meta, setMeta] = useState<PaginationMeta | null>(null)
 
-  const fetchTemplates = async (page = 1, limit = 12) => {
+  const fetchTemplates = useCallback(async (page = 1, limit = 12) => {
     try {
       setLoading(true)
       const offset = (page - 1) * limit
       const result = await templateService.searchTemplates(filters || {}, limit, offset)
-      
+
       setTemplates(result.templates)
       setMeta(result.meta)
     } catch (error) {
@@ -24,11 +24,11 @@ export function useTemplates(filters?: TemplateFilters) {
     } finally {
       setLoading(false)
     }
-  }
+  }, [filters])
 
   useEffect(() => {
     fetchTemplates()
-  }, [filters])
+  }, [fetchTemplates])
 
   return {
     templates,
@@ -102,7 +102,7 @@ export function useUserTemplates(userId: string) {
     try {
       setLoading(true)
       const result = await templateService.getUserTemplates(userId, limit, offset)
-      
+
       setTemplates(result.templates)
       setTotal(result.total)
     } catch (error) {

@@ -8,6 +8,7 @@ import { ExternalLink, Github, Heart, Eye, Star, ArrowRight, Sparkles } from 'lu
 import Link from 'next/link'
 import { ROUTES } from '@/constants'
 import { useEffect, useRef, useState } from 'react'
+import ProjectCard from '../project/project-card'
 
 // Mock data for showcase
 const showcaseProjects = [
@@ -128,15 +129,18 @@ export function ShowcaseSection() {
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
 
   const categories = ['All', 'Dashboard', 'AI', 'Mobile', 'Portfolio', 'SaaS', 'Web3']
-  
-  const filteredProjects = selectedCategory === 'All' 
-    ? showcaseProjects 
+
+  const filteredProjects = selectedCategory === 'All'
+    ? showcaseProjects
     : showcaseProjects.filter(project => project.category === selectedCategory)
 
   useEffect(() => {
-    const observers = cardRefs.current.map((card, index) => {
+    // Reset visible cards when the filteredProjects list changes
+    setVisibleCards(new Set())
+
+    const observers: (IntersectionObserver | null)[] = cardRefs.current.map((card, index) => {
       if (!card) return null
-      
+
       const observer = new IntersectionObserver(
         ([entry]) => {
           if (entry.isIntersecting) {
@@ -145,7 +149,7 @@ export function ShowcaseSection() {
         },
         { threshold: 0.1 }
       )
-      
+
       observer.observe(card)
       return observer
     })
@@ -159,7 +163,7 @@ export function ShowcaseSection() {
     <section id="showcase" ref={sectionRef} className="section relative overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-purple-500/5" />
-      
+
       <div className="container relative">
         <div className="mx-auto max-w-4xl text-center mb-16">
           <Badge variant="outline" className="mb-4 px-3 py-1">
@@ -174,7 +178,7 @@ export function ShowcaseSection() {
             Get inspired by portfolios from our community of talented developers
             and designers from around the world. Real projects, real impact.
           </p>
-          
+
           {/* Category filters */}
           <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
             {categories.map((category) => (
@@ -183,11 +187,10 @@ export function ShowcaseSection() {
                 variant={selectedCategory === category ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory(category)}
-                className={`transition-all duration-200 ${
-                  selectedCategory === category 
-                    ? 'btn-glow' 
+                className={`transition-all duration-200 ${selectedCategory === category
+                    ? 'btn-glow'
                     : 'hover:bg-primary/10'
-                }`}
+                  }`}
               >
                 {category}
               </Button>
@@ -206,122 +209,16 @@ export function ShowcaseSection() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredProjects.map((project, index) => {
             const isVisible = visibleCards.has(index)
-            
+
             return (
               <div
                 key={project.id}
-                ref={el => cardRefs.current[index] = el}
-                className={`transition-all duration-700 ${
-                  isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-                }`}
+                className={`transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+                  }`}
+                ref={(el) => { cardRefs.current[index] = el; }}
                 style={{ transitionDelay: `${index * 150}ms` }}
               >
-                <Card className="group glass border-0 shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-3 overflow-hidden h-full">
-                  {/* Project Image */}
-                  <div className="relative aspect-video overflow-hidden">
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    
-                    {/* Overlay content */}
-                    <div className="absolute top-4 left-4 flex gap-2">
-                      {project.featured && (
-                        <Badge variant="secondary" className="bg-yellow-500/20 text-yellow-600 border-yellow-500/30">
-                          <Star className="mr-1 h-3 w-3" />
-                          Featured
-                        </Badge>
-                      )}
-                      <Badge variant="secondary" className="bg-primary/20 text-primary border-primary/30">
-                        {project.category}
-                      </Badge>
-                    </div>
-                    
-                    <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="secondary" className="glass" asChild>
-                          <Link href={project.githubUrl}>
-                            <Github className="h-4 w-4" />
-                          </Link>
-                        </Button>
-                        <Button size="sm" variant="secondary" className="glass" asChild>
-                          <Link href={project.liveUrl}>
-                            <ExternalLink className="h-4 w-4" />
-                          </Link>
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <CardContent className="p-6">
-                    {/* User info */}
-                    <div className="flex items-center space-x-3 mb-4">
-                      <Avatar className="h-10 w-10 ring-2 ring-primary/20">
-                        <AvatarImage src={project.user.avatar} alt={project.user.name} />
-                        <AvatarFallback className="bg-primary/10 text-primary">
-                          {project.user.name[0]}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <p className="font-semibold text-sm">{project.user.name}</p>
-                        <p className="text-xs text-muted-foreground">@{project.user.handle}</p>
-                      </div>
-                    </div>
-                    
-                    {/* Project details */}
-                    <h3 className="font-bold text-lg mb-2 group-hover:text-primary transition-colors line-clamp-1">
-                      {project.title}
-                    </h3>
-                    <p className="text-muted-foreground text-sm mb-4 line-clamp-2 leading-relaxed">
-                      {project.description}
-                    </p>
-                    
-                    {/* Tech stack */}
-                    <div className="flex flex-wrap gap-1 mb-4">
-                      {project.techStack.slice(0, 3).map((tech) => (
-                        <Badge
-                          key={tech}
-                          variant="outline"
-                          className="text-xs bg-muted/50 hover:bg-primary/10 transition-colors"
-                        >
-                          {tech}
-                        </Badge>
-                      ))}
-                      {project.techStack.length > 3 && (
-                        <Badge variant="outline" className="text-xs bg-muted/50">
-                          +{project.techStack.length - 3}
-                        </Badge>
-                      )}
-                    </div>
-                    
-                    {/* Stats */}
-                    <div className="flex items-center justify-between text-sm text-muted-foreground">
-                      <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-1">
-                          <Heart className="h-4 w-4 text-red-500" />
-                          <span>{project.likes}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Eye className="h-4 w-4 text-blue-500" />
-                          <span>{project.views.toLocaleString()}</span>
-                        </div>
-                      </div>
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        className="text-primary hover:text-primary/80 p-0 h-auto"
-                        asChild
-                      >
-                        <Link href={`/@${project.user.handle}`}>
-                          View Profile
-                          <ArrowRight className="ml-1 h-3 w-3" />
-                        </Link>
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                <ProjectCard project={project} />
               </div>
             )
           })}
@@ -335,7 +232,7 @@ export function ShowcaseSection() {
               Join thousands of developers who have already built their dream portfolios with Crafted.
             </p>
             <Button size="lg" className="btn-glow" asChild>
-              <Link href={ROUTES.AUTH}>
+              <Link href={ROUTES.AUTH.REGISTER}>
                 Start Building Today
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
