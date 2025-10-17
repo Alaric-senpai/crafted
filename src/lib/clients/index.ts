@@ -3,6 +3,8 @@
 import { cookies } from 'next/headers'
 import { Client, Account, Databases, Storage, Users, Teams } from 'node-appwrite'
 import { APPWRITE_CONFIG } from '../appwrite';
+import { getSession } from '../cookies/cookies';
+import chalk from 'chalk';
 
 export interface AppwriteClient {
     accounts: Account;
@@ -13,28 +15,19 @@ export interface AppwriteClient {
 }
 
 const CreateClientSession = async (): Promise<AppwriteClient> => {
-    const cookiestore = await cookies();
+    const session = await getSession()
 
-    const sessionCookie = cookiestore.get('appwrite-session')?.value;
+    console.log(chalk.blue("Session variable", chalk.green(session)))
 
-    if (!sessionCookie) {
-        // return null;
-        throw new Error("No session cookie found");
+    if(!session){
+        throw new Error("Sesssion not available")
     }
 
-    // import validateSession dynamically to avoid circular import at module load
-    const { validateSession } = await import('../sessions');
 
-    const sessionActive = await validateSession(sessionCookie);
-
-    if (!sessionActive.valid) {
-        // return null;
-        throw new Error("Invalid session");
-    }
     const client = new Client()
-        .setEndpoint(process.env.NEXT_APPWRITE_ENDPOINT!)
-        .setProject(process.env.NEXT_APPWRITE_PROJECT_ID!)
-        .setSession(sessionCookie);
+        .setEndpoint(APPWRITE_CONFIG.endpoint)
+        .setProject(APPWRITE_CONFIG.projectId)
+        .setSession(session);
 
     return {
         get accounts() {

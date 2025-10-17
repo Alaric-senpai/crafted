@@ -1,16 +1,17 @@
 "use server"
 
 import { createAccount as serverCreateAccount, login as serverLogin, getCurrentUser as serverGetCurrentUser, logout as serverLogout, createUserProfile as serverCreateUserProfile, isHandleAvailable as serverIsHandleAvailable } from '@/services/auth'
-import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { OAuthProvider } from 'node-appwrite'
 import { z } from 'zod'
 import { ROUTES } from '@/constants'
-import { SessionCookies } from '@/lib/cookies/cookies'
+import { setSession, clearSession, setCookie } from '@/lib/cookies/cookies'
 import { ActionMode } from '@/components/forms/social-login'
 import { CreateAdminClient, CreateClientSession } from './clients'
 import { sendWelcomeEmail } from './mailing'
 import { generateHandle } from './utils'
+import { getCurrentSession, getCurrentUser } from '@/services/users'
+import chalk from 'chalk'
 
 // Validation schemas
 const loginSchema = z.object({
@@ -58,7 +59,7 @@ export async function loginAction(prevState: any, formData: FormData): Promise<A
 
     // Set session cookie
     if (session && session.$id) {
-      await SessionCookies.setSession(session.$id)
+      await setSession(session.$id)
     }
 
     return {
@@ -129,7 +130,7 @@ export async function registerAction(prevState: any, formData: FormData): Promis
 
     // Set session cookie
     if (session && session.$id) {
-      await SessionCookies.setSession(session.$id)
+      await setSession(session.$id)
     }
 
     // Send welcome email
@@ -174,7 +175,7 @@ export async function logoutAction(): Promise<AuthResult> {
     await serverLogout()
 
     // Clear session cookie
-    await SessionCookies.clearSession()
+    await clearSession()
 
     return {
       success: true,
@@ -184,7 +185,7 @@ export async function logoutAction(): Promise<AuthResult> {
     console.error('Logout error:', error)
 
     // Clear session cookie even if logout fails
-    await SessionCookies.clearSession()
+    await clearSession()
 
     return {
       success: false,
@@ -194,7 +195,7 @@ export async function logoutAction(): Promise<AuthResult> {
 }
 
 // GitHub OAuth login
-export async function githubLoginAction(mode: ActionMode = 'login'): Promise<void> {
+export async function githubLoginAction(mode: ActionMode = 'login'): Promise<AuthResult> {
   const origin = await getOrigin()
   const successUrl = `${origin}/auth/oauth-callback`
   const failureUrl = `${origin}/auth/${mode == 'login' ? 'sign-in' : 'register'}?error=oauth_failed`
@@ -210,17 +211,17 @@ export async function githubLoginAction(mode: ActionMode = 'login'): Promise<voi
     )
 
     if (redirectUrl) {
-      redirect(redirectUrl.toString())
+      return { success: true, redirectTo: redirectUrl.toString() }
     }
-
   } catch (error: any) {
     console.error('GitHub OAuth error:', error)
-    redirect(failureUrl)
+    return { success: false, error: 'OAuth redirect failed', redirectTo: failureUrl }
   }
+  return { success: false, error: 'Failed to create OAuth redirect', redirectTo: failureUrl }
 }
 
 // Google OAuth login
-export async function googleLoginAction(mode: ActionMode = 'login'): Promise<void> {
+export async function googleLoginAction(mode: ActionMode = 'login'): Promise<AuthResult> {
   const origin = await getOrigin()
   const successUrl = `${origin}/auth/oauth-callback`
   const failureUrl = `${origin}/auth/${mode == 'login' ? 'sign-in' : 'register'}?error=oauth_failed`
@@ -228,20 +229,21 @@ export async function googleLoginAction(mode: ActionMode = 'login'): Promise<voi
   try {
     // Create OAuth2 session
     const { accounts: account } = await CreateAdminClient()
-    const redirectUrl = account.createOAuth2Token(
+    const redirectUrl = await account.createOAuth2Token(
       OAuthProvider.Google,
       successUrl,
       failureUrl
 
     )
     if (redirectUrl) {
-      redirect(redirectUrl.toString())
+      return { success: true, redirectTo: redirectUrl.toString() }
     }
 
   } catch (error: any) {
     console.error('Google OAuth error:', error)
-    redirect(failureUrl)
+    return { success: false, error: 'OAuth redirect failed', redirectTo: failureUrl }
   }
+  return { success: false, error: 'Failed to create OAuth redirect', redirectTo: failureUrl }
 }
 
 // Handle OAuth callback
@@ -250,28 +252,25 @@ export async function handleOAuthCallback(userId: string, secret: string): Promi
 
     const { accounts: account } = await CreateAdminClient()
     // Create session from OAuth callback
-    await account.createSession(userId, secret)
+    const session =await account.createSession(userId, secret)
 
-    // Get user account info
-    const user = await account.get()
+    console.dir('OAuth session created:', chalk.greenBright(session))
 
-    // Check if user profile exists in database
-    const existingProfile = await serverGetCurrentUser()
+    await setSession(session.secret)
 
-    if (!existingProfile) {
-      // Create user profile for OAuth user
-      await serverCreateUserProfile({
-        userId: user.$id,
-        email: user.email,
-        name: user.name,
-        handle: generateHandle(user.name),
-      })
+    if(session.secret){
+      return {
+        success: true,
+        redirectTo: ROUTES.DASHBOARD,
+      }
     }
+      return {
+        success: false,
+        error: 'Failed to retrieve user information. Please try again.',
+      }
 
-    return {
-      success: true,
-      redirectTo: ROUTES.DASHBOARD,
-    }
+
+
   } catch (error: any) {
     console.error('OAuth callback error:', error)
     return {

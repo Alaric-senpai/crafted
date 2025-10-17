@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { User, UserStats } from '@/types'
-import * as userService from '@/services/users-client'
+import * as userService from '@/services/users'
 import { toast } from 'sonner'
 
 export function useUser(handle: string) {

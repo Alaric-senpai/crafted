@@ -3,8 +3,9 @@
 import { APPWRITE_CONFIG } from '@/lib/appwrite'
 import { CreateAdminClient, CreateClientSession } from '@/lib/clients'
 import { User, UserStats } from '@/types'
-import { ID, Query } from 'node-appwrite'
-
+import { ID, Models, Query } from 'node-appwrite'
+import chalk from 'chalk'
+import { getSession } from '@/lib/cookies/cookies'
 export async function getUserByHandle(handle: string): Promise<User | null> {
   try {
     const { databases } = await CreateAdminClient()
@@ -142,3 +143,53 @@ export async function getFeaturedUsers(limit = 6) {
   }
 }
 
+
+export async function getCurrentUser(): Promise<User | null> {
+  try {
+    const { accounts, databases } = await CreateClientSession()
+
+    const session = await accounts.get()
+
+    if (session) {
+      const user = await databases.getDocument(
+        APPWRITE_CONFIG.databaseId,
+        APPWRITE_CONFIG.collections.users,
+        session.$id
+      )
+      return user as User
+    }
+    return null
+  } catch (error) {
+    return null
+  }
+}
+
+export async function getCurrentSession():Promise<Models.Session | null> {
+  try {
+    
+    const { accounts } = await CreateClientSession()
+
+    let sessionId:string;
+
+    const letr = await getSession()
+
+    if(letr){
+      sessionId = letr
+    }else{
+      sessionId = 'current'
+    }
+
+    const session = await accounts.getSession(sessionId)
+
+    console.dir(chalk.green("Session active", session))
+    
+    if(session.$id){
+      return session
+    }
+    return null
+
+
+  } catch (error) {
+    return null
+  }
+}

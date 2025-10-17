@@ -33,7 +33,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push(ROUTES.AUTH)
+      router.push(ROUTES.AUTH.LOGIN)
     }
   }, [user, loading, router])
 

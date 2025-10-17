@@ -6,8 +6,8 @@ import { Separator } from '@/components/ui/separator'
 import { githubLoginAction, googleLoginAction } from '@/lib/auth-actions'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
-import { FcGoogle,  } from 'react-icons/fc'
-import {FaGithub} from 'react-icons/fa'
+import { FcGoogle, } from 'react-icons/fc'
+import { FaGithub } from 'react-icons/fa'
 
 export type ActionMode = 'login' | 'register'
 
@@ -24,7 +24,14 @@ export function SocialLogin({ mode = 'login' }: SocialLoginProps) {
     setLoadingProvider('github')
     startTransition(async () => {
       try {
-        await githubLoginAction(mode)
+        const result = await githubLoginAction(mode)
+        if (result?.success && result.redirectTo) {
+          // navigate to the oauth provider URL
+          window.location.assign(result.redirectTo)
+        } else {
+          toast.error(result?.error || 'Failed to start GitHub OAuth')
+          setLoadingProvider(null)
+        }
       } catch (error) {
         toast.error('Failed to authenticate with GitHub')
         setLoadingProvider(null)
@@ -37,7 +44,13 @@ export function SocialLogin({ mode = 'login' }: SocialLoginProps) {
     setLoadingProvider('google')
     startTransition(async () => {
       try {
-        await googleLoginAction(mode)
+        const result = await googleLoginAction(mode)
+        if (result?.success && result.redirectTo) {
+          window.location.assign(result.redirectTo)
+        } else {
+          toast.error(result?.error || 'Failed to start Google OAuth')
+          setLoadingProvider(null)
+        }
       } catch (error) {
         toast.error('Failed to authenticate with Google')
         setLoadingProvider(null)
@@ -64,7 +77,7 @@ export function SocialLogin({ mode = 'login' }: SocialLoginProps) {
           )}
           {actionText} with GitHub
         </Button>
-        
+
         <Button
           type="button"
           variant="outline"
@@ -80,7 +93,7 @@ export function SocialLogin({ mode = 'login' }: SocialLoginProps) {
           {actionText} with Google
         </Button>
       </div>
-      
+
       <div className="relative">
         <div className="absolute inset-0 flex items-center">
           <Separator className="w-full" />

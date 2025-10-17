@@ -86,7 +86,7 @@ export default function AuthPage() {
                 <span>
                   Don't have an account?{' '}
                   <button
-                    onClick={() => router.push('auth/register')}
+                    onClick={() => router.push('/auth/register')}
                     className="font-medium text-primary hover:underline"
                   >
                     Sign up

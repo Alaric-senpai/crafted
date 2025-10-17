@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { handleOAuthCallback } from '@/lib/auth-actions'
 import { useAuth } from '@/components/providers/auth-provider'
-import { ROUTES } from '@/constants'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
+import { ROUTES } from '@/constants'
 
 export default function OAuthCallbackPage() {
   const router = useRouter()
@@ -19,27 +19,27 @@ export default function OAuthCallbackPage() {
       try {
         const userId = searchParams.get('userId')
         const secret = searchParams.get('secret')
-        
+
         if (!userId || !secret) {
           toast.error('Invalid OAuth callback parameters')
-          router.push(`${ROUTES.AUTH}?error=oauth_failed`)
+          router.push(`${ROUTES.AUTH.LOGIN}?error=oauth_failed`)
           return
         }
-        
+
         const result = await handleOAuthCallback(userId, secret)
-        
+
         if (result.success) {
           await checkAuth() // Refresh auth state
           toast.success('Successfully authenticated!')
           router.push(result.redirectTo || ROUTES.DASHBOARD)
         } else {
           toast.error(result.error || 'OAuth authentication failed')
-          router.push(`${ROUTES.AUTH}?error=oauth_failed`)
+          router.push(`${ROUTES.AUTH.REGISTER}?error=oauth_failed`)
         }
       } catch (error) {
         console.error('OAuth callback error:', error)
         toast.error('Authentication failed')
-        router.push(`${ROUTES.AUTH}?error=oauth_failed`)
+        router.push(`${ROUTES.AUTH.LOGIN}?error=oauth_failed`)
       } finally {
         setIsProcessing(false)
       }

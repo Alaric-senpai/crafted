@@ -3,8 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { LoginForm } from '@/components/forms/login-form'
+
 import { RegisterForm } from '@/components/forms/register-form'
 import { SocialLogin } from '@/components/forms/social-login'
 import { useAuth } from '@/components/providers/auth-provider'
@@ -15,7 +14,6 @@ export default function AuthRegisterPage() {
     const router = useRouter()
     const searchParams = useSearchParams()
     const { user, loading } = useAuth()
-    const [activeTab, setActiveTab] = useState('login')
 
     // Handle OAuth success/failure
     useEffect(() => {
@@ -40,12 +38,6 @@ export default function AuthRegisterPage() {
     }, [user, loading, router])
 
     // Handle tab changes from URL parameters
-    useEffect(() => {
-        const tab = searchParams.get('tab')
-        if (tab === 'register') {
-            setActiveTab('register')
-        }
-    }, [searchParams])
 
     if (loading) {
         return (

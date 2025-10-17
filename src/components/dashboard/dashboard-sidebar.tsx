@@ -9,8 +9,7 @@ import {
   SidebarContent,
   SidebarHeader,
   SidebarFooter,
-  SidebarNav,
-  SidebarNavItem,
+
   SidebarGroup,
   SidebarGroupLabel,
   SidebarGroupContent,
@@ -182,9 +181,11 @@ export function DashboardSidebar() {
 
   const renderNavItem = (item: NavItem, level = 0) => {
     const isActive = pathname === item.href
-    const isParentActive = pathname.startsWith(item.href + '/') && item.href !== '/dashboard'
+    // Treat a parent as active when the pathname starts with the parent's href (including /dashboard)
+    const isParentActive = pathname.startsWith(item.href + '/')
     const hasChildren = item.children && item.children.length > 0
-    const isExpanded = hasChildren && expandedItems.includes(item.title)
+    // Auto-expand parent when a child route is active or when user explicitly expanded it
+    const isExpanded = hasChildren && (expandedItems.includes(item.title) || isParentActive)
 
     return (
       <div key={item.href} className={cn('space-y-1', level > 0 && 'ml-4')}>
@@ -211,6 +212,8 @@ export function DashboardSidebar() {
               size="sm"
               className="h-8 w-8 p-0 ml-1"
               onClick={() => toggleExpanded(item.title)}
+              aria-expanded={isExpanded}
+              aria-label={`${item.title} submenu`}
             >
               {isExpanded ? (
                 <ChevronDown className="h-4 w-4" />
@@ -255,7 +258,6 @@ export function DashboardSidebar() {
           </div>
         </div>
 
-        <SidebarNav>
           <SidebarGroup>
             <SidebarGroupLabel>Main</SidebarGroupLabel>
             <SidebarGroupContent>
@@ -280,7 +282,6 @@ export function DashboardSidebar() {
               {supportItems.map(item => renderNavItem(item))}
             </SidebarGroupContent>
           </SidebarGroup>
-        </SidebarNav>
       </SidebarContent>
 
       <SidebarFooter>

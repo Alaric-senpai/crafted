@@ -42,16 +42,13 @@ export async function login(email: string, password: string) {
 
 export async function getCurrentUser() {
   try {
-    let cli = await CreateClientSession()
+    let {accounts, databases} = await CreateClientSession()
 
-    if (cli === null) {
-      cli = await CreateAdminClient()
-    }
 
-    const currentAccount = await (cli as any).accounts.get()
+    const currentAccount = await accounts.get()
 
     if (currentAccount) {
-      const userProfile = await (cli as any).databases.listDocuments(
+      const userProfile = await databases.listDocuments(
         APPWRITE_CONFIG.databaseId,
         APPWRITE_CONFIG.collections.users,
         [Query.equal('userId', currentAccount.$id)]
