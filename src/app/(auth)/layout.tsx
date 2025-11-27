@@ -16,6 +16,8 @@ const AuthLayout = ({children}:{children:React.ReactNode}) => {
           // router.replace('/auth/l  ogin')
         }
       }
+
+      initLayout()
   }, [])
   return (
     <>

@@ -8,6 +8,7 @@ import { ThemeToggle } from '@/components/theme-toggle'
 import { UserMenu } from '@/components/layout/user-menu'
 import { Menu, X, Sparkles, Store, Search, Crown } from 'lucide-react'
 import { ROUTES } from '@/constants'
+import { AnimatedThemeToggler } from '../ui/animated-theme-toggler'
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -75,7 +76,7 @@ export function Header() {
 
         {/* Right Side */}
         <div className="flex items-center space-x-3">
-          <ThemeToggle />
+          <AnimatedThemeToggler />
           <UserMenu />
 
           {/* Mobile Menu Button */}

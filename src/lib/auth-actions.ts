@@ -12,6 +12,7 @@ import { sendWelcomeEmail } from './mailing'
 import { generateHandle } from './utils'
 import { getCurrentSession, getCurrentUser } from '@/services/users'
 import chalk from 'chalk'
+import { withRetry } from './helpers'
 
 // Validation schemas
 const loginSchema = z.object({
@@ -204,11 +205,13 @@ export async function githubLoginAction(mode: ActionMode = 'login'): Promise<Aut
   try {
     // Create OAuth2 session
     const { accounts: account } = await CreateAdminClient()
-    const redirectUrl = await account.createOAuth2Token(
-      OAuthProvider.Github,
-      successUrl,
-      failureUrl
-    )
+    const redirectUrl = await withRetry(async () => {
+      return await account.createOAuth2Token(
+        OAuthProvider.Github,
+        successUrl,
+        failureUrl
+      )
+    })
 
     if (redirectUrl) {
       return { success: true, redirectTo: redirectUrl.toString() }
@@ -252,22 +255,34 @@ export async function handleOAuthCallback(userId: string, secret: string): Promi
 
     const { accounts: account } = await CreateAdminClient()
     // Create session from OAuth callback
-    const session =await account.createSession(userId, secret)
+    const session = await withRetry(async () => {
+      return await account.createSession(userId, secret)
+    }, 4, 1000, 'create outh session')
 
-    console.dir('OAuth session created:', chalk.greenBright(session))
+    if (!session) {
+      return {
+        success: false,
+        error: "Failed to initialize user sesssion. check on network oor try again"
 
-    await setSession(session.secret)
+      }
+    }
 
-    if(session.secret){
+
+    console.info('OAuth session created:', chalk.greenBright(session))
+
+    // Store the session ID (not the secret) in the cookie
+    await setSession(session.$id)
+
+    if (session.$id) {
       return {
         success: true,
         redirectTo: ROUTES.DASHBOARD,
       }
     }
-      return {
-        success: false,
-        error: 'Failed to retrieve user information. Please try again.',
-      }
+    return {
+      success: false,
+      error: 'Failed to retrieve user information. Please try again.',
+    }
 
 
 

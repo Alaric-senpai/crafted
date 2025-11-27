@@ -5,16 +5,19 @@ import { User } from '@/types'
 import { ID, Query } from 'node-appwrite'
 import { APPWRITE_CONFIG } from '@/lib/appwrite'
 import { generateHandle } from '@/lib/utils'
+import { withRetry } from '@/lib/helpers'
 
 export async function createAccount(email: string, password: string, name: string) {
   const { accounts: account } = await CreateAdminClient()
   try {
-    const newAccount = await account.create(
+    const newAccount = await withRetry(async()=>{
+      return await account.create(
       ID.unique(),
       email,
       password,
       name
     )
+    })
 
     if (newAccount) {
       await createUserProfile({
@@ -45,7 +48,9 @@ export async function getCurrentUser() {
     let {accounts, databases} = await CreateClientSession()
 
 
-    const currentAccount = await accounts.get()
+    const currentAccount = await withRetry(async()=>{
+      return await accounts.get()
+    })
 
     if (currentAccount) {
       const userProfile = await databases.listDocuments(
@@ -77,7 +82,8 @@ export async function logout() {
 export async function createUserProfile(userData: { userId: string; email: string; name: string; handle: string }) {
   try {
     const { databases } = await CreateAdminClient()
-    return await databases.createDocument(
+    return await withRetry(async()=>{
+      return await databases.createDocument(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.users,
       ID.unique(),
@@ -93,21 +99,22 @@ export async function createUserProfile(userData: { userId: string; email: strin
         role: 'client',
       }
     )
+    })
   } catch (error) {
     throw error
   }
 }
 
-
-
 export async function isHandleAvailable(handle: string): Promise<boolean> {
   try {
     const { databases } = await CreateAdminClient()
-    const result = await databases.listDocuments(
+    const result = await withRetry(async()=>{
+      return await databases.listDocuments(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.users,
       [Query.equal('handle', handle)]
     )
+    })
 
     return result.documents.length === 0
   } catch (error) {
@@ -115,6 +122,3 @@ export async function isHandleAvailable(handle: string): Promise<boolean> {
   }
 }
 
-// Note: we intentionally do NOT export a single object from a "use server" module.
-// Export each async function directly (above). Client-side code should import
-// client-safe helpers from `src/services/auth-client.ts`.

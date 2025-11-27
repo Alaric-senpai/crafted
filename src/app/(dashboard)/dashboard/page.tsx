@@ -2,7 +2,6 @@
 
 import React, { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { useAuth } from '@/components/providers/auth-provider'
 import { ROUTES } from '@/constants'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -30,6 +29,8 @@ import Link from 'next/link'
 export default function DashboardPage() {
   const { user, loading } = useAuth()
   const router = useRouter()
+
+  console.log(user)
 
   useEffect(() => {
     if (!loading && !user) {

@@ -1,7 +1,7 @@
 "use server"
 import { cookies } from 'next/headers'
 import { CookieOptions } from './types'
-import { SESSION_COOKIE } from './constants'
+import { ROLE_COOKIE, SESSION_COOKIE } from './constants'
 
 // Keep the cookie defaults internal to avoid exporting objects from a "use server" file
 const DEFAULT_COOKIE_OPTIONS: CookieOptions = {
@@ -60,12 +60,27 @@ export async function setSession(sessionId: string): Promise<void> {
   })
 }
 
+
+export async function setRoles(role:string):Promise<void>{
+    await setCookie(ROLE_COOKIE, role, {
+      maxAge: 60 * 60 * 24 * 30,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+    })
+}
+
+
+export async function getRole():Promise<string| undefined>{
+  return await getCookie(ROLE_COOKIE)
+}
+
 export async function getSession(): Promise<string | undefined> {
   return await getCookie(SESSION_COOKIE)
 }
 
 export async function clearSession(): Promise<void> {
   await deleteCookie(SESSION_COOKIE)
+  await deleteCookie(ROLE_COOKIE)
 }
 
 export async function setUserPreferences(preferences: object): Promise<void> {

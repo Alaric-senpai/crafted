@@ -2,6 +2,7 @@
   "name": "crafted",
   "version": "0.1.0",
   "private": true,
+  "author": "Alaric senpai",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
