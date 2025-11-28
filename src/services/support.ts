@@ -4,16 +4,17 @@ import { APPWRITE_CONFIG } from '@/lib/appwrite'
 import { CreateClientSession } from '@/lib/clients'
 import { SupportTicket } from '@/types'
 import { ID, Query } from 'node-appwrite'
+import { withRetry } from '@/lib/helpers'
 
 export async function createSupportTicket(ticketData: Omit<SupportTicket, '$id' | '$createdAt' | '$updatedAt'>) {
   try {
     const { databases } = await CreateClientSession()
-    return await databases.createDocument(
+    return await withRetry(() => databases.createDocument(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.supportTickets,
       ID.unique(),
       ticketData
-    )
+    ), 3, 1000, 'createSupportTicket')
   } catch (error) {
     throw error
   }
@@ -31,12 +32,12 @@ export async function updateSupportTicket(ticketId: string, ticketData: Partial<
       ticketData.responseAt = new Date().toISOString()
     }
 
-    return await databases.updateDocument(
+    return await withRetry(() => databases.updateDocument(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.supportTickets,
       ticketId,
       ticketData
-    )
+    ), 3, 1000, 'updateSupportTicket')
   } catch (error) {
     throw error
   }
@@ -46,11 +47,11 @@ export async function deleteSupportTicket(ticketId: string) {
   try {
     const { databases } = await CreateClientSession()
 
-    return await databases.deleteDocument(
+    return await withRetry(() => databases.deleteDocument(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.supportTickets,
       ticketId
-    )
+    ), 3, 1000, 'deleteSupportTicket')
   } catch (error) {
     throw error
   }
@@ -60,11 +61,11 @@ export async function getSupportTicket(ticketId: string): Promise<SupportTicket 
   try {
     const { databases } = await CreateClientSession()
 
-    const ticket = await databases.getDocument(
+    const ticket = await withRetry(() => databases.getDocument(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.supportTickets,
       ticketId
-    )
+    ), 3, 1000, 'getSupportTicket')
     return ticket as any as SupportTicket
   } catch (error) {
     return null
@@ -75,7 +76,7 @@ export async function getUserSupportTickets(userId: string, limit = 10, offset =
   try {
     const { databases } = await CreateClientSession()
 
-    const result = await databases.listDocuments(
+    const result = await withRetry(() => databases.listDocuments(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.supportTickets,
       [
@@ -84,7 +85,7 @@ export async function getUserSupportTickets(userId: string, limit = 10, offset =
         Query.limit(limit),
         Query.offset(offset),
       ]
-    )
+    ), 3, 1000, 'getUserSupportTickets')
 
     return {
       tickets: result.documents as any[] as SupportTicket[],
@@ -117,11 +118,11 @@ export async function getAllSupportTickets(status?: string, category?: string, p
       queries.push(Query.equal('priority', priority))
     }
 
-    const result = await databases.listDocuments(
+    const result = await withRetry(() => databases.listDocuments(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.supportTickets,
       queries
-    )
+    ), 3, 1000, 'getAllSupportTickets')
 
     return {
       tickets: result.documents as SupportTicket[],
@@ -137,26 +138,26 @@ export async function getSupportStats() {
     const { databases } = await CreateClientSession()
 
     const [open, inProgress, resolved, closed] = await Promise.all([
-      databases.listDocuments(
+      withRetry(() => databases.listDocuments(
         APPWRITE_CONFIG.databaseId,
         APPWRITE_CONFIG.collections.supportTickets,
         [Query.equal('status', 'open')]
-      ),
-      databases.listDocuments(
+      ), 3, 1000, 'getSupportStats_open'),
+      withRetry(() => databases.listDocuments(
         APPWRITE_CONFIG.databaseId,
         APPWRITE_CONFIG.collections.supportTickets,
         [Query.equal('status', 'in_progress')]
-      ),
-      databases.listDocuments(
+      ), 3, 1000, 'getSupportStats_inProgress'),
+      withRetry(() => databases.listDocuments(
         APPWRITE_CONFIG.databaseId,
         APPWRITE_CONFIG.collections.supportTickets,
         [Query.equal('status', 'resolved')]
-      ),
-      databases.listDocuments(
+      ), 3, 1000, 'getSupportStats_resolved'),
+      withRetry(() => databases.listDocuments(
         APPWRITE_CONFIG.databaseId,
         APPWRITE_CONFIG.collections.supportTickets,
         [Query.equal('status', 'closed')]
-      ),
+      ), 3, 1000, 'getSupportStats_closed'),
     ])
 
     return {

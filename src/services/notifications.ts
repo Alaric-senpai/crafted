@@ -4,16 +4,17 @@ import { APPWRITE_CONFIG } from '@/lib/appwrite'
 import { CreateClientSession } from '@/lib/clients'
 import { Notification, NotificationWithUser } from '@/types'
 import { ID, Query } from 'node-appwrite'
+import { withRetry } from '@/lib/helpers'
 
 export async function createNotification(notificationData: Omit<Notification, '$id' | '$createdAt'>) {
   try {
     const { databases } = await CreateClientSession()
-    return await databases.createDocument(
+    return await withRetry(() => databases.createDocument(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.notifications,
       ID.unique(),
       notificationData
-    )
+    ), 3, 1000, 'createNotification')
   } catch (error) {
     throw error
   }
@@ -23,12 +24,12 @@ export async function updateNotification(notificationId: string, notificationDat
   try {
     const { databases } = await CreateClientSession()
 
-    return await databases.updateDocument(
+    return await withRetry(() => databases.updateDocument(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.notifications,
       notificationId,
       notificationData
-    )
+    ), 3, 1000, 'updateNotification')
   } catch (error) {
     throw error
   }
@@ -38,11 +39,11 @@ export async function deleteNotification(notificationId: string) {
   try {
     const { databases } = await CreateClientSession()
 
-    return await databases.deleteDocument(
+    return await withRetry(() => databases.deleteDocument(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.notifications,
       notificationId
-    )
+    ), 3, 1000, 'deleteNotification')
   } catch (error) {
     throw error
   }
@@ -66,19 +67,19 @@ export async function getUserNotifications(userId: string, limit = 20, offset = 
     }
 
     const [notificationsResult, unreadResult] = await Promise.all([
-      databases.listDocuments(
+      withRetry(() => databases.listDocuments(
         APPWRITE_CONFIG.databaseId,
         APPWRITE_CONFIG.collections.notifications,
         queries
-      ),
-      databases.listDocuments(
+      ), 3, 1000, 'getUserNotifications_all'),
+      withRetry(() => databases.listDocuments(
         APPWRITE_CONFIG.databaseId,
         APPWRITE_CONFIG.collections.notifications,
         [
           Query.equal('userId', userId),
           Query.equal('isRead', false),
         ]
-      ),
+      ), 3, 1000, 'getUserNotifications_unread'),
     ])
 
     const notifications = notificationsResult.documents as any[] as NotificationWithUser[]
@@ -107,14 +108,14 @@ export async function markAllAsRead(userId: string) {
   const { databases } = await CreateClientSession()
 
   try {
-    const result = await databases.listDocuments(
+    const result = await withRetry(() => databases.listDocuments(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.notifications,
       [
         Query.equal('userId', userId),
         Query.equal('isRead', false),
       ]
-    )
+    ), 3, 1000, 'markAllAsRead')
 
     const updatePromises = result.documents.map(notification =>
       markAsRead(notification.$id)
@@ -130,14 +131,14 @@ export async function getUnreadCount(userId: string): Promise<number> {
   try {
     const { databases } = await CreateClientSession()
 
-    const result = await databases.listDocuments(
+    const result = await withRetry(() => databases.listDocuments(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.notifications,
       [
         Query.equal('userId', userId),
         Query.equal('isRead', false),
       ]
-    )
+    ), 3, 1000, 'getUnreadCount')
 
     return result.total
   } catch (error) {

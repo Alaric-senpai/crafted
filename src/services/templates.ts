@@ -4,11 +4,12 @@ import { APPWRITE_CONFIG } from '@/lib/appwrite'
 import { CreateAdminClient, CreateClientSession } from '@/lib/clients'
 import { Template, TemplateWithAuthor, TemplateFilters, PaginationMeta } from '@/types'
 import { ID, Query } from 'node-appwrite'
+import { withRetry } from '@/lib/helpers'
 
 export async function createTemplate(templateData: Omit<Template, '$id' | '$createdAt' | '$updatedAt' | 'rating' | 'reviewsCount' | 'downloadsCount'>) {
   try {
     const { databases, storage } = await CreateClientSession()
-    return await databases.createDocument(
+    return await withRetry(() => databases.createDocument(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.templates,
       ID.unique(),
@@ -18,7 +19,7 @@ export async function createTemplate(templateData: Omit<Template, '$id' | '$crea
         reviewsCount: 0,
         downloadsCount: 0,
       }
-    )
+    ), 3, 1000, 'createTemplate')
   } catch (error) {
     throw error
   }
@@ -28,12 +29,12 @@ export async function updateTemplate(templateId: string, templateData: Partial<T
   try {
     const { databases, storage } = await CreateClientSession()
 
-    return await databases.updateDocument(
+    return await withRetry(() => databases.updateDocument(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.templates,
       templateId,
       templateData
-    )
+    ), 3, 1000, 'updateTemplate')
   } catch (error) {
     throw error
   }
@@ -43,11 +44,11 @@ export async function deleteTemplate(templateId: string) {
   try {
     const { databases, storage } = await CreateClientSession()
 
-    return await databases.deleteDocument(
+    return await withRetry(() => databases.deleteDocument(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.templates,
       templateId
-    )
+    ), 3, 1000, 'deleteTemplate')
   } catch (error) {
     throw error
   }
@@ -57,11 +58,11 @@ export async function getTemplate(templateId: string): Promise<Template | null> 
   try {
     const { databases, storage } = await CreateAdminClient()
 
-    const template = await databases.getDocument(
+    const template = await withRetry(() => databases.getDocument(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.templates,
       templateId
-    )
+    ), 3, 1000, 'getTemplate')
     return template as Template
   } catch (error) {
     return null
@@ -148,11 +149,11 @@ export async function searchTemplates(filters: TemplateFilters, limit = 12, offs
       queries.push(Query.search('name', filters.query))
     }
 
-    const result = await databases.listDocuments(
+    const result = await withRetry(() => databases.listDocuments(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.templates,
       queries
-    )
+    ), 3, 1000, 'searchTemplates')
 
     const templates = result.documents as TemplateWithAuthor[]
 
@@ -175,7 +176,7 @@ export async function getFeaturedTemplates(limit = 6) {
   try {
     const { databases, storage } = await CreateAdminClient()
 
-    const result = await databases.listDocuments(
+    const result = await withRetry(() => databases.listDocuments(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.templates,
       [
@@ -184,7 +185,7 @@ export async function getFeaturedTemplates(limit = 6) {
         Query.orderDesc('rating'),
         Query.limit(limit),
       ]
-    )
+    ), 3, 1000, 'getFeaturedTemplates')
 
     return result.documents as Template[]
   } catch (error) {
@@ -196,7 +197,7 @@ export async function getUserTemplates(userId: string, limit = 12, offset = 0) {
   try {
     const { databases, storage } = await CreateAdminClient()
 
-    const result = await databases.listDocuments(
+    const result = await withRetry(() => databases.listDocuments(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.templates,
       [
@@ -205,7 +206,7 @@ export async function getUserTemplates(userId: string, limit = 12, offset = 0) {
         Query.limit(limit),
         Query.offset(offset),
       ]
-    )
+    ), 3, 1000, 'getUserTemplates')
 
     return {
       templates: result.documents as Template[],
@@ -220,11 +221,11 @@ export async function uploadTemplateFile(file: File): Promise<string> {
   try {
     const { databases, storage } = await CreateClientSession()
 
-    const response = await storage.createFile(
+    const response = await withRetry(() => storage.createFile(
       APPWRITE_CONFIG.storageId,
       ID.unique(),
       file
-    )
+    ), 3, 1000, 'uploadTemplateFile')
     return response.$id
   } catch (error) {
     throw error
@@ -235,7 +236,7 @@ export async function deleteTemplateFile(fileId: string) {
   try {
     const { databases, storage } = await CreateClientSession()
 
-    return await storage.deleteFile(APPWRITE_CONFIG.storageId, fileId)
+    return await withRetry(() => storage.deleteFile(APPWRITE_CONFIG.storageId, fileId), 3, 1000, 'deleteTemplateFile')
   } catch (error) {
     throw error
   }
@@ -245,7 +246,7 @@ export async function recordDownload(templateId: string, userId: string, ipAddre
   try {
     const { databases, storage } = await CreateClientSession()
 
-    await databases.createDocument(
+    await withRetry(() => databases.createDocument(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.downloads,
       ID.unique(),
@@ -255,7 +256,7 @@ export async function recordDownload(templateId: string, userId: string, ipAddre
         ipAddress,
         userAgent,
       }
-    )
+    ), 3, 1000, 'recordDownload')
 
     const template = await getTemplate(templateId)
     if (template) {
@@ -272,7 +273,7 @@ export async function getUserDownloads(userId: string, limit = 20, offset = 0) {
   try {
     const { databases, storage } = await CreateClientSession()
 
-    const result = await databases.listDocuments(
+    const result = await withRetry(() => databases.listDocuments(
       APPWRITE_CONFIG.databaseId,
       APPWRITE_CONFIG.collections.downloads,
       [
@@ -281,7 +282,7 @@ export async function getUserDownloads(userId: string, limit = 20, offset = 0) {
         Query.limit(limit),
         Query.offset(offset),
       ]
-    )
+    ), 3, 1000, 'getUserDownloads')
 
     return {
       downloads: result.documents,

@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useAuth } from '@/components/providers/auth-provider'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -16,9 +17,10 @@ import { ROUTES } from '@/constants'
 export function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { refetch } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
   const [isPending, startTransition] = useTransition()
-  
+
   const {
     register,
     handleSubmit,
@@ -44,11 +46,12 @@ export function LoginForm() {
         const formData = new FormData()
         formData.append('email', data.email)
         formData.append('password', data.password)
-        
+
         const result = await loginAction(null, formData)
-        
+
         if (result.success) {
           toast.success('Welcome back!')
+          refetch() // Refresh user data
           router.push(result.redirectTo || ROUTES.DASHBOARD)
           router.refresh()
         } else {

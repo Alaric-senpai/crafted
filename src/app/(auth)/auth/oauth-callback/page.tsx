@@ -11,7 +11,7 @@ import { ROUTES } from '@/constants'
 export default function OAuthCallbackPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { checkAuth } = useAuth()
+  const { refetch } = useAuth()
   const [isProcessing, setIsProcessing] = useState(true)
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export default function OAuthCallbackPage() {
         const result = await handleOAuthCallback(userId, secret)
 
         if (result.success) {
-          await checkAuth() // Refresh auth state
+          refetch() // Refresh auth state
           toast.success('Successfully authenticated!')
           router.push(result.redirectTo || ROUTES.DASHBOARD)
         } else {
@@ -46,7 +46,7 @@ export default function OAuthCallbackPage() {
     }
 
     processOAuthCallback()
-  }, [searchParams, router, checkAuth])
+  }, [searchParams, router, refetch])
 
   if (isProcessing) {
     return (

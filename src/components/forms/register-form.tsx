@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useAuth } from '@/components/providers/auth-provider'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -56,10 +57,11 @@ function PasswordStrength({ password }: PasswordStrengthProps) {
 
 export function RegisterForm() {
   const router = useRouter()
+  const { refetch } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [isPending, startTransition] = useTransition()
-  
+
   const {
     register,
     handleSubmit,
@@ -86,11 +88,12 @@ export function RegisterForm() {
         formData.append('email', data.email)
         formData.append('password', data.password)
         formData.append('confirmPassword', data.confirmPassword)
-        
+
         const result = await registerAction(null, formData)
-        
+
         if (result.success) {
           toast.success('Account created successfully! Welcome to Crafted.')
+          refetch() // Refresh user data
           router.push(result.redirectTo || ROUTES.DASHBOARD)
           router.refresh()
         } else {

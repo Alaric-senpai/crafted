@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { useAuth } from '@/components/providers/auth-provider'
 import { ROUTES } from '@/constants'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -220,11 +221,11 @@ export default function DashboardPage() {
             <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4">
               <div className="flex items-center gap-2 text-sm text-blue-100">
                 <Calendar className="h-4 w-4" />
-                Today: {new Date().toLocaleDateString('en-US', { 
-                  weekday: 'long', 
-                  year: 'numeric', 
-                  month: 'long', 
-                  day: 'numeric' 
+                Today: {new Date().toLocaleDateString('en-US', {
+                  weekday: 'long',
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric'
                 })}
               </div>
             </div>
@@ -245,9 +246,8 @@ export default function DashboardPage() {
               <CardContent>
                 <div className="text-2xl font-bold">{stat.value}</div>
                 <div className="flex items-center text-xs text-muted-foreground">
-                  <span className={`flex items-center ${
-                    stat.changeType === 'positive' ? 'text-green-600' : 'text-red-600'
-                  }`}>
+                  <span className={`flex items-center ${stat.changeType === 'positive' ? 'text-green-600' : 'text-red-600'
+                    }`}>
                     <TrendingUp className="h-3 w-3 mr-1" />
                     {stat.change}
                   </span>

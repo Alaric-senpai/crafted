@@ -56,7 +56,7 @@ export async function loginAction(prevState: any, formData: FormData): Promise<A
     const validatedData = loginSchema.parse(data)
 
     // Attempt login
-    const session = await serverLogin(validatedData.email, validatedData.password)
+    const session = await withRetry(() => serverLogin(validatedData.email, validatedData.password), 3, 1000, 'loginAction')
 
     // Set session cookie
     if (session && session.$id) {
@@ -123,11 +123,11 @@ export async function registerAction(prevState: any, formData: FormData): Promis
     }
 
     // Create account
-    const session = await serverCreateAccount(
+    const session = await withRetry(() => serverCreateAccount(
       validatedData.email,
       validatedData.password,
       validatedData.name
-    )
+    ), 3, 1000, 'registerAction')
 
     // Set session cookie
     if (session && session.$id) {
@@ -136,7 +136,7 @@ export async function registerAction(prevState: any, formData: FormData): Promis
 
     // Send welcome email
     try {
-      await sendWelcomeEmail(validatedData.email, validatedData.name)
+      await withRetry(() => sendWelcomeEmail(validatedData.email, validatedData.name), 2, 1000, 'sendWelcomeEmail')
     } catch (emailError) {
       console.error('Failed to send welcome email:', emailError)
       // Don't fail registration if email fails
@@ -173,7 +173,7 @@ export async function registerAction(prevState: any, formData: FormData): Promis
 // Logout user
 export async function logoutAction(): Promise<AuthResult> {
   try {
-    await serverLogout()
+    await withRetry(() => serverLogout(), 2, 1000, 'logoutAction')
 
     // Clear session cookie
     await clearSession()
@@ -232,12 +232,12 @@ export async function googleLoginAction(mode: ActionMode = 'login'): Promise<Aut
   try {
     // Create OAuth2 session
     const { accounts: account } = await CreateAdminClient()
-    const redirectUrl = await account.createOAuth2Token(
+    const redirectUrl = await withRetry(() => account.createOAuth2Token(
       OAuthProvider.Google,
       successUrl,
       failureUrl
 
-    )
+    ), 3, 1000, 'googleOAuth')
     if (redirectUrl) {
       return { success: true, redirectTo: redirectUrl.toString() }
     }
@@ -298,7 +298,7 @@ export async function handleOAuthCallback(userId: string, secret: string): Promi
 // Check if handle is available
 export async function checkHandleAvailability(handle: string): Promise<{ available: boolean }> {
   try {
-    const available = await serverIsHandleAvailable(handle)
+    const available = await withRetry(() => serverIsHandleAvailable(handle), 3, 1000, 'checkHandleAvailability')
     return { available }
   } catch (error) {
     console.error('Handle check error:', error)
